@@ -1,0 +1,16 @@
+00000000
+00000000
+00000000
+00000000
+12345678 // Palabra 4 (Byte Addr 0x10): Dato de prueba para lw
+00000064 // Palabra 5 (Byte Addr 0x14): 100 decimal
+00000000 // Palabra 6 (Byte Addr 0x18): Destino de escritura para sw
+00000000
+00000000
+00000000
+00000000
+00000000
+00000000
+00000000
+00000000
+00000000

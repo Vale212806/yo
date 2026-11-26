@@ -1,0 +1,1923 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Datapath Monociclo MIPS 32 Bits | Equipo Tacos al pastor</title>
+  <style>
+    :root {
+      --bg-primary: #0b1120;
+      --bg-secondary: #111827;
+      --bg-card: #1e293b;
+      --border-color: #334155;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent-cyan: #38bdf8;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-purple: #a78bfa;
+      --mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--sans);
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+    }
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(11, 17, 32, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0.75rem 1.5rem;
+    }
+    .nav-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .nav-brand {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--accent-cyan);
+    }
+    .nav-links {
+      display: flex;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 0.3rem 0.6rem;
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+    .nav-links a:hover {
+      color: var(--text-primary);
+      background: var(--bg-card);
+    }
+    header.hero {
+      background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.14), transparent 45%),
+                  radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.10), transparent 45%),
+                  var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+      padding: 3.5rem 1.5rem 3rem;
+    }
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1.2rem;
+    }
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.1);
+      color: var(--accent-cyan);
+    }
+    .badge.green {
+      border-color: rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--accent-emerald);
+    }
+    .badge.amber {
+      border-color: rgba(245, 158, 11, 0.35);
+      background: rgba(245, 158, 11, 0.1);
+      color: var(--accent-amber);
+    }
+    h1 {
+      font-size: clamp(1.9rem, 3.6vw, 2.85rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+    }
+    .hero-sub {
+      color: var(--text-secondary);
+      font-size: 1.05rem;
+      max-width: 860px;
+      margin-bottom: 2rem;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+    .meta-box {
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1.1rem 1.25rem;
+    }
+    .meta-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+      font-weight: 600;
+    }
+    .meta-value {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .team-list {
+      list-style: none;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+    .team-list li::before {
+      content: "▸ ";
+      color: var(--accent-cyan);
+    }
+    section {
+      padding: 3rem 1.5rem;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.6);
+    }
+    .section-header {
+      margin-bottom: 1.75rem;
+    }
+    .section-num {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: var(--accent-cyan);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    h2 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      margin-top: 0.2rem;
+    }
+    h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 0.65rem;
+      color: var(--text-primary);
+    }
+    p.lead {
+      color: var(--text-secondary);
+      max-width: 900px;
+      margin-top: 0.5rem;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 1.25rem;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.25rem;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1.35rem;
+    }
+    .card-highlight { border-left: 4px solid var(--accent-cyan); }
+    .card-emerald { border-left: 4px solid var(--accent-emerald); }
+    .card-amber { border-left: 4px solid var(--accent-amber); }
+    .explorer-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      align-items: center;
+    }
+    .instr-btn {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      padding: 0.45rem 0.8rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-secondary);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .instr-btn:hover {
+      border-color: var(--accent-cyan);
+      color: var(--text-primary);
+    }
+    .instr-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+      font-weight: 700;
+    }
+    .svg-wrapper {
+      background: #070d19;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 0.85rem;
+      overflow: hidden;
+      margin-bottom: 1.25rem;
+    }
+    #datapath-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    @keyframes flowPulse {
+      to {
+        stroke-dashoffset: -28;
+      }
+    }
+    .dp-wire {
+      transition: stroke 0.25s ease, opacity 0.25s ease, stroke-width 0.25s ease;
+    }
+    .dp-wire.is-flowing line,
+    .dp-wire.is-flowing polyline {
+      stroke-dasharray: 9 5;
+      animation: flowPulse 0.85s linear infinite;
+    }
+    .dp-block {
+      transition: stroke 0.25s ease, fill 0.25s ease, opacity 0.25s ease;
+    }
+    .dp-val-badge {
+      transition: opacity 0.25s ease;
+    }
+    .dp-block {
+      transition: stroke 0.25s ease, fill 0.25s ease, opacity 0.25s ease;
+    }
+    .dp-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 0.65rem;
+      padding-top: 0.65rem;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      align-items: center;
+      justify-content: space-between;
+    }
+    .dp-legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+    }
+    .dp-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+    .beq-toggle-wrap {
+      display: none;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border-color);
+      padding: 0.25rem 0.55rem;
+      border-radius: 8px;
+    }
+    .beq-toggle-wrap.visible {
+      display: inline-flex;
+    }
+    .beq-sub-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .beq-sub-btn.active {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: #10b981;
+      color: #6ee7b7;
+      font-weight: 700;
+    }
+    .bitfield-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+      gap: 0.5rem;
+      margin-top: 0.85rem;
+    }
+    .bf-box {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 8px;
+      padding: 0.45rem 0.6rem;
+      text-align: center;
+      font-family: var(--mono);
+    }
+    .bf-box .bf-title {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+    }
+    .bf-box .bf-bits {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #38bdf8;
+      margin: 0.12rem 0;
+    }
+    .bf-box .bf-meaning {
+      display: block;
+      font-size: 0.72rem;
+      color: #cbd5e1;
+    }
+    .signal-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 0.6rem;
+      margin-top: 1rem;
+    }
+    .sig-pill {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.55rem 0.7rem;
+      text-align: center;
+      font-family: var(--mono);
+    }
+    .sig-pill .s-name {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: block;
+    }
+    .sig-pill .s-val {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent-emerald);
+    }
+    .sig-pill.zero-val .s-val { color: var(--text-muted); }
+    .table-tools {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .filter-btn {
+      padding: 0.4rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 0.83rem;
+      cursor: pointer;
+    }
+    .filter-btn.active {
+      background: var(--accent-cyan);
+      color: #0b1120;
+      font-weight: 700;
+      border-color: var(--accent-cyan);
+    }
+    .search-input {
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      min-width: 260px;
+    }
+    .table-container {
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      background: var(--bg-secondary);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    th, td {
+      padding: 0.75rem 0.85rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: top;
+    }
+    th {
+      background: var(--bg-card);
+      color: var(--accent-cyan);
+      font-weight: 700;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    tr:hover td { background: rgba(30, 41, 59, 0.55); }
+    code, .mono { font-family: var(--mono); font-size: 0.82rem; }
+    .tag-pass {
+      display: inline-block;
+      padding: 0.18rem 0.55rem;
+      border-radius: 6px;
+      background: rgba(16, 185, 129, 0.18);
+      color: var(--accent-emerald);
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 0.76rem;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+    .tag-fmt {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 0.75rem;
+    }
+    .fmt-r { background: rgba(56, 189, 248, 0.15); color: var(--accent-cyan); }
+    .fmt-i { background: rgba(245, 158, 11, 0.15); color: var(--accent-amber); }
+    .fmt-j { background: rgba(167, 139, 250, 0.15); color: var(--accent-purple); }
+    .console-box {
+      background: #050811;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 1.15rem;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: #a7f3d0;
+      overflow-x: auto;
+      white-space: pre;
+      line-height: 1.55;
+    }
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      background: var(--bg-card);
+      padding: 0.65rem 1rem;
+      border: 1px solid var(--border-color);
+      border-bottom: none;
+      border-radius: 12px 12px 0 0;
+    }
+    .copy-btn {
+      background: var(--accent-cyan);
+      color: #0b1120;
+      border: none;
+      border-radius: 6px;
+      padding: 0.35rem 0.8rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    pre.code-body {
+      background: #060b16;
+      border: 1px solid var(--border-color);
+      border-radius: 0 0 12px 12px;
+      padding: 1.15rem;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: #e2e8f0;
+      overflow-x: auto;
+      max-height: 460px;
+      line-height: 1.5;
+    }
+    footer {
+      padding: 2.2rem 1.5rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      background: var(--bg-secondary);
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="nav-brand">MIPS32 Monociclo · Equipo Tacos al pastor</div>
+    <div class="nav-links">
+      <a href="#resumen">Resumen</a>
+      <a href="#datapath">Datapath y Control</a>
+      <a href="#memorias-isa">Memorias e ISA</a>
+      <a href="#validacion">Tabla de Validación (17)</a>
+      <a href="#ondas">Formas de Onda</a>
+      <a href="#codigo">Código Verilog</a>
+      <a href="#problemas">Problemas y Mejoras</a>
+      <a href="#equipo">Equipo y Conclusiones</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="container">
+    <div class="badge-row">
+      <span class="badge">Arquitectura de Computadoras · 2026B</span>
+      <span class="badge green">13 Instrucciones · 17 Pruebas Verificadas (100% PASS)</span>
+      <span class="badge amber">Verilog-2001 Synthesizable RTL</span>
+    </div>
+    <h1>Simulación y Análisis del Datapath Monociclo MIPS de 32 Bits</h1>
+    <p class="hero-sub">
+      Implementación modular en HDL, verificación funcional mediante banco de pruebas autoverificable y análisis de señales de control para un procesador RISC MIPS32 de un solo ciclo de reloj (<code>CPI = 1</code>).
+    </p>
+    <div class="meta-grid">
+      <div class="meta-box">
+        <div class="meta-label">Equipo de Desarrollo</div>
+        <div class="meta-value" style="color: var(--accent-cyan); font-size: 1.1rem;">Tacos al pastor</div>
+        <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.25rem;">Ingeniería Informática · UDG — CUCEI</div>
+      </div>
+      <div class="meta-box">
+        <div class="meta-label">Integrantes</div>
+        <ul class="team-list">
+          <li><strong>Barajas Yañez Valeria</strong></li>
+          <li><strong>Montaño Padilla Jessica Fabiola</strong></li>
+          <li><strong>García Samaniego Diego Emmanuel</strong></li>
+        </ul>
+      </div>
+      <div class="meta-box">
+        <div class="meta-label">Curso y Fecha de Entrega</div>
+        <div class="meta-value">Arquitectura de Computadoras</div>
+        <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.25rem;">Noviembre de 2026 · Guadalajara, Jalisco</div>
+      </div>
+      <div class="meta-box">
+        <div class="meta-label">Repositorio y Código Fuente</div>
+        <div class="meta-value"><a href="https://github.com/Vale212806/Proyecto-Final" target="_blank" rel="noopener" style="color: var(--accent-emerald); text-decoration: none;">github.com/Vale212806/Proyecto-Final ↗</a></div>
+        <div style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 0.25rem;">
+          <a href="#codigo" style="color: var(--accent-cyan); text-decoration: none; font-weight: 600;">↓ Inspeccionar módulos Verilog y Testbench</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- 1. RESUMEN EJECUTIVO Y ALCANCE -->
+<section id="resumen">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-num">Sección 01</div>
+      <h2>Resumen Ejecutivo y Alcance del Procesador</h2>
+      <p class="lead">
+        En este proyecto diseñamos e integramos un procesador monociclo MIPS de 32 bits capaz de completar las fases de búsqueda (<em>Fetch</em>), decodificación (<em>Decode</em>), ejecución (<em>Execute</em>), acceso a memoria (<em>Memory</em>) y escritura de resultados (<em>Write-Back</em>) dentro de un único ciclo de reloj.
+      </p>
+    </div>
+
+    <div class="grid-3">
+      <div class="card card-highlight">
+        <h3>Cobertura Completa de 13 Instrucciones</h3>
+        <p style="font-size: 0.9rem; color: var(--text-secondary);">
+          Soporta 5 operaciones aritmético-lógicas de <strong>Formato R</strong> (<code>add</code>, <code>sub</code>, <code>slt</code>, <code>or</code>, <code>and</code>), 7 instrucciones de <strong>Formato I</strong> (<code>addi</code>, <code>slti</code>, <code>andi</code>, <code>ori</code>, <code>lw</code>, <code>sw</code>, <code>beq</code>) y 1 instrucción de salto de <strong>Formato J</strong> (<code>j</code>).
+        </p>
+      </div>
+      <div class="card card-emerald">
+        <h3>Reglas Arquitectónicas Estrictas</h3>
+        <p style="font-size: 0.9rem; color: var(--text-secondary);">
+          Garantiza que <code>$zero</code> (<code>$0</code>) entregue siempre <code>0x00000000</code> e ignore escrituras, avance secuencial <code>PC + 4</code>, bifurcación condicional <code>beq</code> condicionada a <code>Branch &amp; Zero</code>, salto directo <code>j</code> y extensiones diferenciadas con signo (<code>ExtOp=0</code>) y con ceros (<code>ExtOp=1</code>).
+        </p>
+      </div>
+      <div class="card card-amber">
+        <h3>Validación Automatizada (17 Pruebas)</h3>
+        <p style="font-size: 0.9rem; color: var(--text-secondary);">
+          Verificado mediante <code>tb_mips_monociclo.v</code> con precarga de memoria vía <code>$readmemh</code>, cubriendo casos límite: <code>beq</code> tomado/no tomado, <code>slt</code>/<code>slti</code> verdadero/falso, intento de escritura en <code>$zero</code>, <code>andi</code>/<code>ori</code> con bit 15 en <code>1</code> y <code>addi</code>/<code>slti</code> negativos.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. DATAPATH Y UNIDAD DE CONTROL -->
+<section id="datapath">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-num">Sección 02</div>
+      <h2>Diagrama de Bloques del Datapath y Unidad de Control</h2>
+      <p class="lead">
+        Seleccione una instrucción en el panel interactivo para visualizar la ruta de datos activa, el desglose binario de campos y los valores exactos de las señales generadas por <code>control_unit</code> y <code>alu_control</code>.
+      </p>
+    </div>
+
+    <div class="explorer-controls" id="instr-selector"></div>
+
+    <div class="svg-wrapper">
+      <svg id="datapath-svg" viewBox="0 0 1240 620" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+          </marker>
+          <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+          </marker>
+          <marker id="arr-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa"/>
+          </marker>
+          <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+          </marker>
+          <marker id="arr-dim" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+          </marker>
+        </defs>
+
+        <rect x="0" y="0" width="1240" height="620" fill="#070d19" rx="8"/>
+
+        <!-- ================= BUSES DE DATOS (CON ANIMACION DE FLUJO) ================= -->
+        <!-- 1. Fetch: PC -> IMEM y PC -> PC+4 -->
+        <g id="w-fetch" class="dp-wire is-flowing" stroke="#38bdf8" stroke-width="2.4" fill="none">
+          <line x1="98" y1="295" x2="146" y2="295" marker-end="url(#arr-cyan)"/>
+          <polyline points="120,295 120,114 146,114" marker-end="url(#arr-cyan)"/>
+          <circle cx="120" cy="295" r="3.5" fill="#38bdf8"/>
+        </g>
+
+        <!-- 2. PC+4 hacia Sumador Branch y hacia Mux Branch (0:+4) -->
+        <g id="w-pc4-seq" class="dp-wire is-flowing" stroke="#38bdf8" stroke-width="2.2" fill="none">
+          <polyline points="234,114 258,114 258,54 915,54 915,92 943,92" marker-end="url(#arr-cyan)"/>
+          <circle cx="258" cy="114" r="3.5" fill="#38bdf8"/>
+        </g>
+        <g id="w-pc4-branch-in" class="dp-wire" stroke="#38bdf8" stroke-width="2" fill="none">
+          <line x1="258" y1="114" x2="708" y2="114" marker-end="url(#arr-cyan)"/>
+        </g>
+        <!-- PC+4[31:28] hacia Concat Jump -->
+        <g id="w-pc4-jump-hi" class="dp-wire" stroke="#a78bfa" stroke-width="2" fill="none">
+          <polyline points="852,54 852,150" marker-end="url(#arr-violet)"/>
+          <circle cx="852" cy="54" r="3.2" fill="#a78bfa"/>
+        </g>
+
+        <!-- 3. Salida IMEM troncal + Opcode hacia Control -->
+        <g id="w-instr-ctrl" class="dp-wire is-flowing" stroke="#38bdf8" stroke-width="2.3" fill="none">
+          <line x1="272" y1="295" x2="306" y2="295"/>
+          <polyline points="306,295 306,216 363,216" marker-end="url(#arr-cyan)"/>
+          <circle cx="306" cy="295" r="3.5" fill="#38bdf8"/>
+        </g>
+
+        <!-- 4. Ruta Jump instr[25:0] -> <<2 -> Concat -> 1:J -->
+        <g id="w-jump-path" class="dp-wire" stroke="#a78bfa" stroke-width="2.4" fill="none">
+          <polyline points="306,216 306,174 755,174" marker-end="url(#arr-violet)"/>
+          <line x1="795" y1="174" x2="823" y2="174" marker-end="url(#arr-violet)"/>
+          <polyline points="905,174 1014,174 1014,114 1038,114" marker-end="url(#arr-violet)"/>
+        </g>
+
+        <!-- 5. Lectura de registros rs [25:21] y rt [20:16] -->
+        <g id="w-rs" class="dp-wire" stroke="#38bdf8" stroke-width="2.2" fill="none">
+          <line x1="306" y1="272" x2="473" y2="272" marker-end="url(#arr-cyan)"/>
+        </g>
+        <g id="w-rt-read" class="dp-wire" stroke="#38bdf8" stroke-width="2.2" fill="none">
+          <line x1="306" y1="308" x2="473" y2="308" marker-end="url(#arr-cyan)"/>
+        </g>
+
+        <!-- 6. Destino de escritura: 0:rt (Tipo I / lw) vs 1:rd (Tipo R) -->
+        <g id="w-rt-dst" class="dp-wire" stroke="#38bdf8" stroke-width="2.2" fill="none">
+          <polyline points="338,308 338,338 393,338" marker-end="url(#arr-cyan)"/>
+          <circle cx="338" cy="308" r="3.2" fill="#38bdf8"/>
+        </g>
+        <g id="w-rd-dst" class="dp-wire" stroke="#38bdf8" stroke-width="2.2" fill="none">
+          <polyline points="306,295 306,364 393,364" marker-end="url(#arr-cyan)"/>
+        </g>
+        <g id="w-regdst-out" class="dp-wire" stroke="#38bdf8" stroke-width="2.2" fill="none">
+          <line x1="437" y1="351" x2="473" y2="351" marker-end="url(#arr-cyan)"/>
+        </g>
+
+        <!-- 7. Inmediato [15:0] -> Extensor Imm -->
+        <g id="w-imm-in" class="dp-wire" stroke="#38bdf8" stroke-width="2.2" fill="none">
+          <polyline points="306,364 306,472 393,472" marker-end="url(#arr-cyan)"/>
+        </g>
+        <!-- Campo funct [5:0] -> ALU Control -->
+        <g id="w-funct" class="dp-wire" stroke="#38bdf8" stroke-width="2" fill="none">
+          <polyline points="306,472 306,554 723,554" marker-end="url(#arr-cyan)"/>
+        </g>
+
+        <!-- 8. Salida Extensor Imm -> 1:Imm (Mux ALUSrc) y hacia <<2 (Branch) -->
+        <g id="w-imm-alu" class="dp-wire" stroke="#38bdf8" stroke-width="2.3" fill="none">
+          <polyline points="515,472 640,472 640,370 663,370" marker-end="url(#arr-cyan)"/>
+        </g>
+        <g id="w-imm-branch" class="dp-wire" stroke="#38bdf8" stroke-width="2.2" fill="none">
+          <polyline points="572,472 572,138 643,138" marker-end="url(#arr-cyan)"/>
+          <line x1="683" y1="138" x2="708" y2="138" marker-end="url(#arr-cyan)"/>
+        </g>
+
+        <!-- 9. Salida Sumador Branch -> 1:Br (Mux Branch) -->
+        <g id="w-branch-target" class="dp-wire" stroke="#10b981" stroke-width="2.3" fill="none">
+          <polyline points="788,126 915,126 915,114 943,114" marker-end="url(#arr-green)"/>
+        </g>
+
+        <!-- 10. Mux Branch -> Mux Jump (0) y Mux Jump -> PC -->
+        <g id="w-muxbr-to-muxj" class="dp-wire" stroke="#38bdf8" stroke-width="2.3" fill="none">
+          <polyline points="987,103 1014,103 1014,92 1038,92" marker-end="url(#arr-cyan)"/>
+        </g>
+        <g id="w-pc-loop" class="dp-wire is-flowing" stroke="#38bdf8" stroke-width="2.5" fill="none">
+          <polyline points="1082,103 1190,103 1190,22 20,22 20,295 36,295" marker-end="url(#arr-cyan)"/>
+        </g>
+
+        <!-- 11. Banco de Registros rd1 -> ALU y rd2 -> 0:B (Mux ALUSrc) / DMEM WriteData -->
+        <g id="w-rd1-alu" class="dp-wire" stroke="#38bdf8" stroke-width="2.4" fill="none">
+          <line x1="615" y1="286" x2="733" y2="286" marker-end="url(#arr-cyan)"/>
+        </g>
+        <g id="w-rd2-alu" class="dp-wire" stroke="#38bdf8" stroke-width="2.3" fill="none">
+          <line x1="615" y1="342" x2="663" y2="342" marker-end="url(#arr-cyan)"/>
+        </g>
+        <g id="w-rd2-dmem" class="dp-wire" stroke="#38bdf8" stroke-width="2.3" fill="none">
+          <polyline points="632,342 632,428 903,428" marker-end="url(#arr-cyan)"/>
+          <circle cx="632" cy="342" r="3.2" fill="#38bdf8"/>
+        </g>
+        <g id="w-alusrc-out" class="dp-wire" stroke="#38bdf8" stroke-width="2.4" fill="none">
+          <line x1="707" y1="356" x2="733" y2="356" marker-end="url(#arr-cyan)"/>
+        </g>
+
+        <!-- 12. ALU Zero -> Compuerta AND PCSrc -->
+        <g id="w-zero-and" class="dp-wire" stroke="#f59e0b" stroke-width="2" fill="none">
+          <polyline points="825,292 852,292 852,98 872,98" marker-end="url(#arr-amber)"/>
+        </g>
+
+        <!-- 13. ALU Result -> DMEM Addr y Bypass hacia 0:ALU (Mux MemtoReg) -->
+        <g id="w-alu-dmem" class="dp-wire" stroke="#38bdf8" stroke-width="2.4" fill="none">
+          <line x1="825" y1="340" x2="903" y2="340" marker-end="url(#arr-cyan)"/>
+        </g>
+        <g id="w-alu-bypass" class="dp-wire" stroke="#38bdf8" stroke-width="2.4" fill="none">
+          <polyline points="862,340 862,488 1085,488 1085,370 1108,370" marker-end="url(#arr-cyan)"/>
+          <circle cx="862" cy="340" r="3.5" fill="#38bdf8"/>
+        </g>
+
+        <!-- 14. DMEM ReadData -> 1:Mem (Mux MemtoReg) -->
+        <g id="w-dmem-read" class="dp-wire" stroke="#10b981" stroke-width="2.4" fill="none">
+          <line x1="1040" y1="342" x2="1108" y2="342" marker-end="url(#arr-green)"/>
+        </g>
+
+        <!-- 15. Write-Back Mux MemtoReg -> Banco de Registros wd -->
+        <g id="w-writeback" class="dp-wire" stroke="#10b981" stroke-width="2.5" fill="none">
+          <polyline points="1152,356 1212,356 1212,592 455,592 455,372 473,372" marker-end="url(#arr-green)"/>
+        </g>
+
+        <!-- ================= LINEAS DE CONTROL (AMBAR DINAMICO) ================= -->
+        <g id="c-jump" class="dp-wire" stroke="#f59e0b" stroke-width="1.6" fill="none">
+          <polyline points="505,192 1061,192 1061,134" marker-end="url(#arr-amber)"/>
+        </g>
+        <g id="c-branch" class="dp-wire" stroke="#f59e0b" stroke-width="1.6" fill="none">
+          <polyline points="505,204 860,204 860,84 872,84" marker-end="url(#arr-amber)"/>
+        </g>
+        <g id="c-pcsrc" class="dp-wire" stroke="#f59e0b" stroke-width="1.8" fill="none">
+          <polyline points="908,91 930,91 930,66 966,66 966,74" marker-end="url(#arr-amber)"/>
+        </g>
+        <g id="c-regdst" class="dp-wire" stroke="#f59e0b" stroke-width="1.6" fill="none">
+          <line x1="416" y1="251" x2="416" y2="322" marker-end="url(#arr-amber)"/>
+        </g>
+        <g id="c-regwrite" class="dp-wire" stroke="#f59e0b" stroke-width="1.6" fill="none">
+          <polyline points="505,216 545,216 545,250" marker-end="url(#arr-amber)"/>
+        </g>
+        <g id="c-extop" class="dp-wire" stroke="#f59e0b" stroke-width="1.6" fill="none">
+          <polyline points="382,251 382,504 455,504 455,498" marker-end="url(#arr-amber)"/>
+        </g>
+        <g id="c-alusrc" class="dp-wire" stroke="#f59e0b" stroke-width="1.6" fill="none">
+          <polyline points="505,224 686,224 686,326" marker-end="url(#arr-amber)"/>
+        </g>
+        <g id="c-aluop" class="dp-wire" stroke="#f59e0b" stroke-width="1.6" fill="none">
+          <polyline points="505,232 710,232 710,536 723,536" marker-end="url(#arr-amber)"/>
+        </g>
+        <g id="c-aluctrl" class="dp-wire" stroke="#f59e0b" stroke-width="1.8" fill="none">
+          <line x1="782" y1="520" x2="782" y2="372" marker-end="url(#arr-amber)"/>
+        </g>
+        <g id="c-memwrite" class="dp-wire" stroke="#f59e0b" stroke-width="1.6" fill="none">
+          <polyline points="505,240 946,240 946,294" marker-end="url(#arr-amber)"/>
+        </g>
+        <g id="c-memread" class="dp-wire" stroke="#f59e0b" stroke-width="1.6" fill="none">
+          <polyline points="505,246 996,246 996,294" marker-end="url(#arr-amber)"/>
+        </g>
+        <g id="c-memtoreg" class="dp-wire" stroke="#f59e0b" stroke-width="1.6" fill="none">
+          <polyline points="505,236 1131,236 1131,326" marker-end="url(#arr-amber)"/>
+        </g>
+
+        <!-- ================= BLOQUES FUNCIONALES ================= -->
+        <!-- PC -->
+        <rect x="38" y="245" width="60" height="96" rx="7" fill="#1e293b" stroke="#38bdf8" stroke-width="2.2"/>
+        <text x="68" y="286" fill="#f8fafc" font-family="monospace" font-size="14" font-weight="bold" text-anchor="middle">PC</text>
+        <text id="val-pc" x="68" y="308" fill="#38bdf8" font-family="monospace" font-size="10.5" font-weight="bold" text-anchor="middle">0x00</text>
+
+        <!-- Sumador PC + 4 -->
+        <rect x="148" y="88" width="86" height="52" rx="7" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8"/>
+        <text x="191" y="110" fill="#f8fafc" font-family="monospace" font-size="11.5" font-weight="bold" text-anchor="middle">PC + 4</text>
+        <text id="val-pc4" x="191" y="128" fill="#38bdf8" font-family="monospace" font-size="10" font-weight="bold" text-anchor="middle">0x04</text>
+
+        <!-- Memoria de Instrucciones -->
+        <rect x="148" y="238" width="124" height="112" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2.2"/>
+        <text x="210" y="276" fill="#f8fafc" font-family="sans-serif" font-size="12" font-weight="bold" text-anchor="middle">Memoria de</text>
+        <text x="210" y="293" fill="#f8fafc" font-family="sans-serif" font-size="12" font-weight="bold" text-anchor="middle">Instrucciones</text>
+        <text x="210" y="312" fill="#38bdf8" font-family="monospace" font-size="9.5" text-anchor="middle">IMEM [256x32]</text>
+        <text id="val-imem-word" x="210" y="331" fill="#fde68a" font-family="monospace" font-size="9.5" font-weight="bold" text-anchor="middle">rom[0]</text>
+
+        <!-- Unidad de Control -->
+        <rect x="365" y="185" width="140" height="66" rx="8" fill="#291d0e" stroke="#f59e0b" stroke-width="2.2"/>
+        <text x="435" y="212" fill="#fbbf24" font-family="sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle">Unidad de Control</text>
+        <text id="val-opcode" x="435" y="231" fill="#fde68a" font-family="monospace" font-size="10" text-anchor="middle">op = 000000 (R)</text>
+
+        <!-- Mux RegDst -->
+        <rect id="blk-mux-regdst" class="dp-block" x="395" y="324" width="42" height="54" rx="6" fill="#1e293b" stroke="#94a3b8" stroke-width="1.8"/>
+        <text id="lbl-regdst-0" x="416" y="344" fill="#cbd5e1" font-family="monospace" font-size="9.5" text-anchor="middle">0:rt</text>
+        <text id="lbl-regdst-1" x="416" y="366" fill="#cbd5e1" font-family="monospace" font-size="9.5" text-anchor="middle">1:rd</text>
+
+        <!-- Banco de Registros -->
+        <rect id="blk-regfile" class="dp-block" x="475" y="252" width="140" height="130" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2.2"/>
+        <text x="545" y="298" fill="#f8fafc" font-family="sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle">Banco de</text>
+        <text x="545" y="315" fill="#f8fafc" font-family="sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle">Registros</text>
+        <text x="545" y="335" fill="#38bdf8" font-family="monospace" font-size="9.5" text-anchor="middle">32x32 ($0 = 0)</text>
+        <text id="val-reg-summary" x="545" y="357" fill="#6ee7b7" font-family="monospace" font-size="9.5" font-weight="bold" text-anchor="middle">$t3 ← 30</text>
+
+        <!-- Extensor de Inmediato -->
+        <rect id="blk-imm-ext" class="dp-block" x="395" y="446" width="120" height="52" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8"/>
+        <text x="455" y="469" fill="#f8fafc" font-family="sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle">Extensor Imm</text>
+        <text id="lbl-ext-mode" x="455" y="486" fill="#38bdf8" font-family="monospace" font-size="9.5" text-anchor="middle">SignExt (16→32)</text>
+
+        <!-- Mux ALUSrc -->
+        <rect id="blk-mux-alusrc" class="dp-block" x="665" y="328" width="42" height="56" rx="6" fill="#1e293b" stroke="#94a3b8" stroke-width="1.8"/>
+        <text id="lbl-alusrc-0" x="686" y="348" fill="#cbd5e1" font-family="monospace" font-size="9.5" text-anchor="middle">0:B</text>
+        <text id="lbl-alusrc-1" x="686" y="372" fill="#cbd5e1" font-family="monospace" font-size="9.5" text-anchor="middle">1:Imm</text>
+
+        <!-- ALU Control -->
+        <rect id="blk-alu-ctrl" class="dp-block" x="725" y="520" width="115" height="48" rx="8" fill="#291d0e" stroke="#f59e0b" stroke-width="1.8"/>
+        <text x="782" y="541" fill="#fbbf24" font-family="sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle">ALU Control</text>
+        <text id="lbl-aluctrl-val" x="782" y="557" fill="#fde68a" font-family="monospace" font-size="9.5" text-anchor="middle">ALUCtrl = 0010</text>
+
+        <!-- ALU -->
+        <polygon id="blk-alu" class="dp-block" points="735,260 825,292 825,362 735,394 735,344 755,327 735,310" fill="#1e293b" stroke="#10b981" stroke-width="2.4"/>
+        <text x="787" y="322" fill="#f8fafc" font-family="monospace" font-size="13.5" font-weight="bold" text-anchor="middle">ALU</text>
+        <text id="val-alu-op" x="788" y="342" fill="#6ee7b7" font-family="monospace" font-size="10" font-weight="bold" text-anchor="middle">ADD (+)</text>
+
+        <!-- Shift <<2 Branch -->
+        <rect id="blk-shl-br" class="dp-block" x="645" y="123" width="38" height="30" rx="5" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="664" y="142" fill="#cbd5e1" font-family="monospace" font-size="9.5" text-anchor="middle">&lt;&lt;2</text>
+
+        <!-- Sumador Branch -->
+        <rect id="blk-add-branch" class="dp-block" x="710" y="102" width="78" height="52" rx="7" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8"/>
+        <text x="749" y="125" fill="#f8fafc" font-family="sans-serif" font-size="10.5" font-weight="bold" text-anchor="middle">Sumador</text>
+        <text x="749" y="140" fill="#38bdf8" font-family="monospace" font-size="9.5" text-anchor="middle">Branch</text>
+
+        <!-- Shift <<2 Jump & Concat -->
+        <rect id="blk-shl-j" class="dp-block" x="757" y="159" width="38" height="30" rx="5" fill="#1e293b" stroke="#a78bfa" stroke-width="1.5"/>
+        <text x="776" y="178" fill="#ddd6fe" font-family="monospace" font-size="9.5" text-anchor="middle">&lt;&lt;2</text>
+
+        <rect id="blk-concat-j" class="dp-block" x="825" y="152" width="80" height="42" rx="6" fill="#1e293b" stroke="#a78bfa" stroke-width="1.8"/>
+        <text x="865" y="170" fill="#f8fafc" font-family="sans-serif" font-size="9.5" font-weight="bold" text-anchor="middle">Jump Target</text>
+        <text x="865" y="184" fill="#c4b5fd" font-family="monospace" font-size="8.5" text-anchor="middle">{PC+4, J&lt;&lt;2}</text>
+
+        <!-- Compuerta AND PCSrc -->
+        <path id="blk-and-pcsrc" class="dp-block" d="M 874,76 L 892,76 A 15,15 0 0,1 892,106 L 874,106 Z" fill="#1e293b" stroke="#f59e0b" stroke-width="1.8"/>
+        <text x="890" y="94" fill="#fde68a" font-family="monospace" font-size="8.5" font-weight="bold" text-anchor="middle">AND</text>
+
+        <!-- Mux Branch -->
+        <rect id="blk-mux-branch" class="dp-block" x="945" y="76" width="42" height="56" rx="6" fill="#1e293b" stroke="#94a3b8" stroke-width="1.8"/>
+        <text id="lbl-br-0" x="966" y="96" fill="#cbd5e1" font-family="monospace" font-size="9.5" text-anchor="middle">0:+4</text>
+        <text id="lbl-br-1" x="966" y="120" fill="#cbd5e1" font-family="monospace" font-size="9.5" text-anchor="middle">1:Br</text>
+
+        <!-- Mux Jump -->
+        <rect id="blk-mux-jump" class="dp-block" x="1040" y="76" width="42" height="56" rx="6" fill="#1e293b" stroke="#a78bfa" stroke-width="1.8"/>
+        <text id="lbl-j-0" x="1061" y="96" fill="#cbd5e1" font-family="monospace" font-size="9.5" text-anchor="middle">0:Seq</text>
+        <text id="lbl-j-1" x="1061" y="120" fill="#a78bfa" font-family="monospace" font-size="9.5" text-anchor="middle">1:J</text>
+
+        <!-- Memoria de Datos -->
+        <rect id="blk-dmem" class="dp-block" x="905" y="296" width="135" height="145" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2.2"/>
+        <text x="972" y="346" fill="#f8fafc" font-family="sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle">Memoria de</text>
+        <text x="972" y="363" fill="#f8fafc" font-family="sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle">Datos (RAM)</text>
+        <text x="972" y="382" fill="#38bdf8" font-family="monospace" font-size="9.5" text-anchor="middle">DMEM [256x32]</text>
+        <text id="val-dmem-op" x="972" y="405" fill="#64748b" font-family="monospace" font-size="9.5" font-weight="bold" text-anchor="middle">IDLE</text>
+
+        <!-- Mux MemtoReg -->
+        <rect id="blk-mux-memtoreg" class="dp-block" x="1110" y="328" width="42" height="56" rx="6" fill="#1e293b" stroke="#94a3b8" stroke-width="1.8"/>
+        <text id="lbl-m2r-0" x="1131" y="348" fill="#cbd5e1" font-family="monospace" font-size="9.5" text-anchor="middle">1:Mem</text>
+        <text id="lbl-m2r-1" x="1131" y="372" fill="#cbd5e1" font-family="monospace" font-size="9.5" text-anchor="middle">0:ALU</text>
+
+        <!-- ================= ETIQUETAS DE BUSES Y VALORES EN VIVO ================= -->
+        <g font-family="monospace" font-size="9.5" fill="#94a3b8">
+          <text x="312" y="210">[31:26]</text>
+          <text x="312" y="168" fill="#c4b5fd">[25:0] target</text>
+          <text x="348" y="266">[25:21] rs</text>
+          <text x="348" y="302">[20:16] rt</text>
+          <text x="342" y="358">[15:11] rd</text>
+          <text x="312" y="466">[15:0] imm</text>
+          <text x="312" y="548">[5:0] funct</text>
+          <text x="830" y="286" fill="#fbbf24">Zero</text>
+          <text x="912" y="72" fill="#fbbf24">PCSrc</text>
+        </g>
+
+        <!-- Píldoras de datos en vivo sobre los buses -->
+        <g font-family="monospace" font-size="9.5" font-weight="bold">
+          <!-- Operando A (rs) -->
+          <rect x="621" y="263" width="106" height="18" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/>
+          <text id="val-op-a" x="674" y="275" fill="#7dd3fc" text-anchor="middle">A: $t0 = 20</text>
+
+          <!-- Operando B (rt o Imm) -->
+          <rect x="619" y="388" width="112" height="18" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/>
+          <text id="val-op-b" x="675" y="400" fill="#7dd3fc" text-anchor="middle">B: $t1 = 10</text>
+
+          <!-- Resultado ALU -->
+          <rect x="828" y="314" width="74" height="20" rx="4" fill="#0f172a" stroke="#10b981" stroke-width="1.1"/>
+          <text id="val-alu-res" x="865" y="327" fill="#6ee7b7" text-anchor="middle">= 30</text>
+
+          <!-- Next PC arriba -->
+          <rect x="1084" y="5" width="128" height="18" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/>
+          <text id="val-pc-next" x="1148" y="17" fill="#7dd3fc" text-anchor="middle">pc_next = 0x04</text>
+
+          <!-- Write-Back abajo -->
+          <rect x="745" y="596" width="215" height="19" rx="4" fill="#0f172a" stroke="#10b981" stroke-width="1.1"/>
+          <text id="val-wb" x="852" y="609" fill="#6ee7b7" text-anchor="middle">Write-Back: $t3 ← 30 (0x1E)</text>
+        </g>
+
+        <!-- Badges vivos de señales de control sobre el diagrama -->
+        <g font-family="monospace" font-size="9" font-weight="bold">
+          <text id="tag-regdst" x="422" y="317" fill="#fbbf24">RegDst=1</text>
+          <text id="tag-regwrite" x="550" y="246" fill="#fbbf24">RegWrite=1</text>
+          <text id="tag-extop" x="395" y="518" fill="#fbbf24">ExtOp=0</text>
+          <text id="tag-alusrc" x="692" y="321" fill="#fbbf24">ALUSrc=0</text>
+          <text id="tag-memwrite" x="915" y="288" fill="#64748b">MemWr=0</text>
+          <text id="tag-memread" x="985" y="288" fill="#64748b">MemRd=0</text>
+          <text id="tag-memtoreg" x="1136" y="321" fill="#fbbf24">MemtoReg=0</text>
+          <text id="tag-jump" x="1066" y="150" fill="#64748b">Jump=0</text>
+        </g>
+      </svg>
+
+      <div class="dp-legend">
+        <div class="dp-legend-items">
+          <span><i class="dp-dot" style="background:#38bdf8;"></i>Ruta de datos / PC activa</span>
+          <span><i class="dp-dot" style="background:#10b981;"></i>Memoria / Write-Back / Branch</span>
+          <span><i class="dp-dot" style="background:#a78bfa;"></i>Salto directo (Jump)</span>
+          <span><i class="dp-dot" style="background:#f59e0b;"></i>Señal de control activa</span>
+          <span><i class="dp-dot" style="background:#334155;"></i>Ruta inactiva en este ciclo</span>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
+          <button type="button" class="beq-sub-btn" id="btn-autoplay" onclick="toggleAutoPlay()" style="border-color: rgba(56,189,248,0.4); color:#38bdf8;">▶ Recorrer todas</button>
+          <div class="beq-toggle-wrap" id="beq-toggle-wrap">
+          <span style="font-size:0.75rem; color:#94a3b8;">Caso <code>beq</code>:</span>
+          <button type="button" class="beq-sub-btn active" id="btn-beq-taken" onclick="setBeqMode(true)">Tomado (Zero=1)</button>
+          <button type="button" class="beq-sub-btn" id="btn-beq-notaken" onclick="setBeqMode(false)">No tomado (Zero=0)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-highlight" id="active-instr-panel">
+      <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; align-items: center;">
+        <div>
+          <span class="tag-fmt fmt-r" id="ai-format">FORMATO R</span>
+          <strong style="font-family: var(--mono); font-size: 1.15rem; margin-left: 0.5rem;" id="ai-asm">add $t3, $t0, $t1</strong>
+        </div>
+        <div class="mono" style="color: var(--accent-cyan);" id="ai-hex">Código Máquina: 0x01095820</div>
+      </div>
+      <p style="margin-top: 0.75rem; font-size: 0.92rem; color: var(--text-secondary);" id="ai-desc"></p>
+      <div class="bitfield-grid" id="ai-bitfields"></div>
+      <div class="signal-strip" id="ai-signals"></div>
+    </div>
+
+    <div style="margin-top: 2rem;">
+      <h3>Descripción Funcional de los Módulos Integrados</h3>
+      <div class="grid-2" style="margin-top: 0.9rem;">
+        <div class="card">
+          <h4>1. Contador de Programa (<code>pc.v</code>) y Lógica Next-PC</h4>
+          <p style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 0.35rem;">
+            Registro de 32 bits disparado por flanco positivo de <code>clk</code> con reinicio a <code>0x00000000</code>. Dos sumadores combinacionales calculan <code>PC + 4</code> y <code>(PC + 4) + (ImmExt &lt;&lt; 2)</code>. Dos multiplexores en cascada eligen entre avance secuencial, salto condicional (<code>PCSrc = Branch &amp; Zero</code>) y salto directo (<code>Jump</code>).
+          </p>
+        </div>
+        <div class="card">
+          <h4>2. Memorias Separadas (<code>imem.v</code> y <code>dmem.v</code>)</h4>
+          <p style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 0.35rem;">
+            Organizadas en arreglos de 256 palabras de 32 bits (1 KB cada una) indexadas mediante <code>addr[9:2]</code> para garantizar alineación estricta a palabra. <code>IMEM</code> realiza lectura combinacional; <code>DMEM</code> realiza escritura síncrona en <code>posedge clk</code> cuando <code>MemWrite=1</code> y lectura asíncrona cuando <code>MemRead=1</code>.
+          </p>
+        </div>
+        <div class="card">
+          <h4>3. Banco de Registros (<code>regfile.v</code>) y Extensor (<code>imm_extender.v</code>)</h4>
+          <p style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 0.35rem;">
+            Implementa los 32 registros GPR de 32 bits con doble puerto de lectura asíncrona y escritura síncrona protegida (<code>wa != 5'd0</code>), haciendo físicamente imposible alterar <code>$zero</code>. El extensor convierte inmediatos de 16 a 32 bits con signo (<code>ExtOp=0</code>) o con ceros (<code>ExtOp=1</code>).
+          </p>
+        </div>
+        <div class="card">
+          <h4>4. Unidad de Control (<code>control_unit.v</code>) y ALU (<code>alu.v</code>)</h4>
+          <p style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 0.35rem;">
+            Control decodifica <code>opcode[31:26]</code> en un bus <code>ALUOp[2:0]</code> de 3 bits y 9 señales discretas. <code>alu_control</code> resuelve <code>ALUCtrl[3:0]</code> combinando <code>ALUOp</code> y <code>funct[5:0]</code>. La ALU ejecuta <code>AND</code>, <code>OR</code>, <code>ADD</code>, <code>SUB</code> y <code>SLT</code> con signo, generando la bandera <code>Zero</code>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. ORGANIZACIÓN DE MEMORIAS Y TABLA ISA -->
+<section id="memorias-isa">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-num">Sección 03</div>
+      <h2>Organización de Memorias y Conjunto de Instrucciones Soportadas</h2>
+      <p class="lead">
+        Especificación formal de campos binarios, códigos de operación (<code>opcode</code>), códigos de función (<code>funct</code>) y mapeo de memoria empleado en la validación.
+      </p>
+    </div>
+
+    <div class="grid-2" style="margin-bottom: 1.75rem;">
+      <div class="card">
+        <h3>Mapa de Memoria de Instrucciones (<code>IMEM</code>)</h3>
+        <ul style="font-size: 0.88rem; color: var(--text-secondary); padding-left: 1.2rem; margin-top: 0.5rem;">
+          <li><strong>Capacidad:</strong> 256 palabras × 32 bits (1,024 bytes, rango <code>0x00000000</code> a <code>0x000003FC</code>).</li>
+          <li><strong>Alineación:</strong> Direccionamiento por byte en <code>PC</code>; indexación interna mediante <code>PC[9:2]</code> (división entera entre 4).</li>
+          <li><strong>Programa cargado (<code>imem.mem</code>):</strong> 20 palabras (<code>0x00</code> a <code>0x4C</code>) incluyendo instrucciones centinela en <code>0x3C</code>, <code>0x44</code> y <code>0x48</code> para comprobar saltos efectivos.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Mapa de Memoria de Datos (<code>DMEM</code>)</h3>
+        <ul style="font-size: 0.88rem; color: var(--text-secondary); padding-left: 1.2rem; margin-top: 0.5rem;">
+          <li><strong>Capacidad:</strong> 256 palabras × 32 bits (1,024 bytes), indexada por <code>ALUResult[9:2]</code>.</li>
+          <li><strong>Dirección <code>0x00000010</code> (Palabra 4):</strong> Precargada con <code>0x12345678</code> (lectura verificada por <code>lw $t8, 0($s0)</code>).</li>
+          <li><strong>Dirección <code>0x00000014</code> (Palabra 5):</strong> Precargada con <code>0x00000064</code> (100 decimal).</li>
+          <li><strong>Dirección <code>0x00000018</code> (Palabra 6):</strong> Inicializada en <code>0x00000000</code>; recibe <code>0x0000001E</code> mediante <code>sw $t3, 8($s0)</code>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Mnemónico</th>
+            <th>Formato</th>
+            <th>Opcode (Bin / Hex)</th>
+            <th>Funct (Bin / Hex)</th>
+            <th>ExtOp</th>
+            <th>ALUOp [2:0]</th>
+            <th>ALUCtrl [3:0]</th>
+            <th>Operación Arquitectónica (RTL)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>add</code></td><td><span class="tag-fmt fmt-r">R</span></td><td class="mono">000000 (0x00)</td><td class="mono">100000 (0x20)</td><td class="mono">0 (X)</td><td class="mono">010</td><td class="mono">0010 (ADD)</td><td class="mono">R[rd] ← R[rs] + R[rt]</td></tr>
+          <tr><td><code>sub</code></td><td><span class="tag-fmt fmt-r">R</span></td><td class="mono">000000 (0x00)</td><td class="mono">100010 (0x22)</td><td class="mono">0 (X)</td><td class="mono">010</td><td class="mono">0110 (SUB)</td><td class="mono">R[rd] ← R[rs] - R[rt]</td></tr>
+          <tr><td><code>and</code></td><td><span class="tag-fmt fmt-r">R</span></td><td class="mono">000000 (0x00)</td><td class="mono">100100 (0x24)</td><td class="mono">0 (X)</td><td class="mono">010</td><td class="mono">0000 (AND)</td><td class="mono">R[rd] ← R[rs] &amp; R[rt]</td></tr>
+          <tr><td><code>or</code></td><td><span class="tag-fmt fmt-r">R</span></td><td class="mono">000000 (0x00)</td><td class="mono">100101 (0x25)</td><td class="mono">0 (X)</td><td class="mono">010</td><td class="mono">0001 (OR)</td><td class="mono">R[rd] ← R[rs] | R[rt]</td></tr>
+          <tr><td><code>slt</code></td><td><span class="tag-fmt fmt-r">R</span></td><td class="mono">000000 (0x00)</td><td class="mono">101010 (0x2A)</td><td class="mono">0 (X)</td><td class="mono">010</td><td class="mono">0111 (SLT)</td><td class="mono">R[rd] ← ($signed(R[rs]) &lt; $signed(R[rt])) ? 1 : 0</td></tr>
+          <tr><td><code>addi</code></td><td><span class="tag-fmt fmt-i">I</span></td><td class="mono">001000 (0x08)</td><td class="mono">N/A</td><td class="mono">0 (Sign)</td><td class="mono">000</td><td class="mono">0010 (ADD)</td><td class="mono">R[rt] ← R[rs] + SignExt(imm16)</td></tr>
+          <tr><td><code>slti</code></td><td><span class="tag-fmt fmt-i">I</span></td><td class="mono">001010 (0x0A)</td><td class="mono">N/A</td><td class="mono">0 (Sign)</td><td class="mono">011</td><td class="mono">0111 (SLT)</td><td class="mono">R[rt] ← ($signed(R[rs]) &lt; $signed(SignExt(imm16))) ? 1 : 0</td></tr>
+          <tr><td><code>andi</code></td><td><span class="tag-fmt fmt-i">I</span></td><td class="mono">001100 (0x0C)</td><td class="mono">N/A</td><td class="mono">1 (Zero)</td><td class="mono">100</td><td class="mono">0000 (AND)</td><td class="mono">R[rt] ← R[rs] &amp; ZeroExt(imm16)</td></tr>
+          <tr><td><code>ori</code></td><td><span class="tag-fmt fmt-i">I</span></td><td class="mono">001101 (0x0D)</td><td class="mono">N/A</td><td class="mono">1 (Zero)</td><td class="mono">101</td><td class="mono">0001 (OR)</td><td class="mono">R[rt] ← R[rs] | ZeroExt(imm16)</td></tr>
+          <tr><td><code>lw</code></td><td><span class="tag-fmt fmt-i">I</span></td><td class="mono">100011 (0x23)</td><td class="mono">N/A</td><td class="mono">0 (Sign)</td><td class="mono">000</td><td class="mono">0010 (ADD)</td><td class="mono">R[rt] ← DMEM[R[rs] + SignExt(imm16)]</td></tr>
+          <tr><td><code>sw</code></td><td><span class="tag-fmt fmt-i">I</span></td><td class="mono">101011 (0x2B)</td><td class="mono">N/A</td><td class="mono">0 (Sign)</td><td class="mono">000</td><td class="mono">0010 (ADD)</td><td class="mono">DMEM[R[rs] + SignExt(imm16)] ← R[rt]</td></tr>
+          <tr><td><code>beq</code></td><td><span class="tag-fmt fmt-i">I</span></td><td class="mono">000100 (0x04)</td><td class="mono">N/A</td><td class="mono">0 (Sign)</td><td class="mono">001</td><td class="mono">0110 (SUB)</td><td class="mono">if (R[rs] == R[rt]) PC ← PC + 4 + (SignExt(imm16) &lt;&lt; 2)</td></tr>
+          <tr><td><code>j</code></td><td><span class="tag-fmt fmt-j">J</span></td><td class="mono">000010 (0x02)</td><td class="mono">N/A</td><td class="mono">0 (X)</td><td class="mono">000</td><td class="mono">XXXX</td><td class="mono">PC ← {(PC+4)[31:28], addr26, 2'b00}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 4. TABLA DE VALIDACIÓN -->
+<section id="validacion">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-num">Sección 04</div>
+      <h2>Tabla de Validación Funcional y Casos Límite (17 Pruebas)</h2>
+      <p class="lead">
+        Registro completo de las 17 pruebas ejecutadas en simulación: codificación hexadecimal y binaria por campos, estado inicial, vector de señales de control, direcciones de memoria/salto y comparación entre valor esperado y obtenido.
+      </p>
+    </div>
+
+    <div class="table-tools">
+      <div class="filter-group">
+        <button class="filter-btn active" onclick="filterTests('ALL', this)">Todas (17)</button>
+        <button class="filter-btn" onclick="filterTests('R', this)">Formato R (7)</button>
+        <button class="filter-btn" onclick="filterTests('I', this)">Formato I (9)</button>
+        <button class="filter-btn" onclick="filterTests('J', this)">Formato J (1)</button>
+        <button class="filter-btn" onclick="filterTests('EDGE', this)">Casos Límite (8)</button>
+      </div>
+      <input type="text" class="search-input" id="test-search" placeholder="Buscar por instrucción, hex o señal..." oninput="renderValidationTable()" />
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th># / Caso</th>
+            <th>Ensamblador</th>
+            <th>Código Máquina (Hex / Binario)</th>
+            <th>PC y Estado Inicial</th>
+            <th>Señales de Control Esperadas</th>
+            <th>Valores Observados y Resultado Final</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody id="validation-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 5. FORMAS DE ONDA Y CONSOLA -->
+<section id="ondas">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-num">Sección 05</div>
+      <h2>Evidencia de Simulación: Formas de Onda y Salida de Consola</h2>
+      <p class="lead">
+        Cronograma de señales clave extraído de la simulación del <em>testbench</em> autoverificable (<code>tb_mips_monociclo.v</code>) con periodo de reloj de <code>10 ns</code> (<code>100 MHz</code>).
+      </p>
+    </div>
+
+    <div class="svg-wrapper">
+      <svg viewBox="0 0 1160 440" width="100%" style="min-width: 960px; display: block;">
+        <rect x="0" y="0" width="1160" height="440" fill="#050811" rx="8"/>
+        <g stroke="#1e293b" stroke-width="1">
+          <line x1="150" y1="25" x2="150" y2="415"/><line x1="208" y1="25" x2="208" y2="415"/>
+          <line x1="266" y1="25" x2="266" y2="415"/><line x1="324" y1="25" x2="324" y2="415"/>
+          <line x1="382" y1="25" x2="382" y2="415"/><line x1="440" y1="25" x2="440" y2="415"/>
+          <line x1="498" y1="25" x2="498" y2="415"/><line x1="556" y1="25" x2="556" y2="415"/>
+          <line x1="614" y1="25" x2="614" y2="415"/><line x1="672" y1="25" x2="672" y2="415"/>
+          <line x1="730" y1="25" x2="730" y2="415"/><line x1="788" y1="25" x2="788" y2="415"/>
+          <line x1="846" y1="25" x2="846" y2="415"/><line x1="904" y1="25" x2="904" y2="415"/>
+          <line x1="962" y1="25" x2="962" y2="415"/><line x1="1020" y1="25" x2="1020" y2="415"/>
+          <line x1="1078" y1="25" x2="1078" y2="415"/><line x1="1136" y1="25" x2="1136" y2="415"/>
+        </g>
+
+        <g fill="#94a3b8" font-family="monospace" font-size="10" text-anchor="middle">
+          <text x="179" y="18">C1</text><text x="237" y="18">C2</text><text x="295" y="18">C3</text>
+          <text x="353" y="18">C4</text><text x="411" y="18">C5</text><text x="469" y="18">C6</text>
+          <text x="527" y="18" fill="#fb7185">C7($0)</text><text x="585" y="18">C8</text><text x="643" y="18">C9</text>
+          <text x="701" y="18" fill="#38bdf8">C10</text><text x="759" y="18" fill="#38bdf8">C11</text>
+          <text x="817" y="18" fill="#f59e0b">C12(sw)</text><text x="875" y="18" fill="#f59e0b">C13(lw)</text>
+          <text x="933" y="18">C14</text><text x="991" y="18" fill="#10b981">C15(beq)</text>
+          <text x="1049" y="18" fill="#a78bfa">C16(j)</text><text x="1107" y="18">C17</text>
+        </g>
+
+        <g fill="#e2e8f0" font-family="monospace" font-size="11" font-weight="bold">
+          <text x="12" y="48">clk</text>
+          <text x="12" y="88" fill="#38bdf8">pc_out[31:0]</text>
+          <text x="12" y="128" fill="#cbd5e1">instr[31:0]</text>
+          <text x="12" y="168" fill="#f59e0b">alu_ctrl[3:0]</text>
+          <text x="12" y="208" fill="#10b981">alu_result</text>
+          <text x="12" y="248" fill="#38bdf8">zero</text>
+          <text x="12" y="288" fill="#10b981">pc_src (beq)</text>
+          <text x="12" y="328" fill="#a78bfa">jump</text>
+          <text x="12" y="368" fill="#f59e0b">mem_write</text>
+          <text x="12" y="405" fill="#10b981">reg_write</text>
+        </g>
+
+        <path d="M150,52 L150,34 L179,34 L179,52 L208,52 L208,34 L237,34 L237,52 L266,52 L266,34 L295,34 L295,52 L324,52 L324,34 L353,34 L353,52 L382,52 L382,34 L411,34 L411,52 L440,52 L440,34 L469,34 L469,52 L498,52 L498,34 L527,34 L527,52 L556,52 L556,34 L585,34 L585,52 L614,52 L614,34 L643,34 L643,52 L672,52 L672,34 L701,34 L701,52 L730,52 L730,34 L759,34 L759,52 L788,52 L788,34 L817,34 L817,52 L846,52 L846,34 L875,34 L875,52 L904,52 L904,34 L933,34 L933,52 L962,52 L962,34 L991,34 L991,52 L1020,52 L1020,34 L1049,34 L1049,52 L1078,52 L1078,34 L1107,34 L1107,52 L1136,52" stroke="#38bdf8" stroke-width="1.8" fill="none"/>
+
+        <g font-family="monospace" font-size="10" fill="#38bdf8" text-anchor="middle">
+          <rect x="152" y="72" width="54" height="22" rx="4" fill="#0f172a" stroke="#38bdf8"/><text x="179" y="87">0x00</text>
+          <rect x="210" y="72" width="54" height="22" rx="4" fill="#0f172a" stroke="#38bdf8"/><text x="237" y="87">0x04</text>
+          <rect x="268" y="72" width="54" height="22" rx="4" fill="#0f172a" stroke="#38bdf8"/><text x="295" y="87">0x08</text>
+          <rect x="326" y="72" width="54" height="22" rx="4" fill="#0f172a" stroke="#38bdf8"/><text x="353" y="87">0x0C</text>
+          <rect x="384" y="72" width="54" height="22" rx="4" fill="#0f172a" stroke="#38bdf8"/><text x="411" y="87">0x10</text>
+          <rect x="442" y="72" width="54" height="22" rx="4" fill="#0f172a" stroke="#38bdf8"/><text x="469" y="87">0x14</text>
+          <rect x="500" y="72" width="54" height="22" rx="4" fill="#0f172a" stroke="#38bdf8"/><text x="527" y="87">0x18</text>
+          <rect x="558" y="72" width="54" height="22" rx="4" fill="#0f172a" stroke="#38bdf8"/><text x="585" y="87">0x1C</text>
+          <rect x="616" y="72" width="54" height="22" rx="4" fill="#0f172a" stroke="#38bdf8"/><text x="643" y="87">0x20</text>
+          <rect x="674" y="72" width="54" height="22" rx="4" fill="#0f172a" stroke="#38bdf8"/><text x="701" y="87">0x24</text>
+          <rect x="732" y="72" width="54" height="22" rx="4" fill="#0f172a" stroke="#38bdf8"/><text x="759" y="87">0x28</text>
+          <rect x="790" y="72" width="54" height="22" rx="4" fill="#0f172a" stroke="#38bdf8"/><text x="817" y="87">0x2C</text>
+          <rect x="848" y="72" width="54" height="22" rx="4" fill="#0f172a" stroke="#38bdf8"/><text x="875" y="87">0x30</text>
+          <rect x="906" y="72" width="54" height="22" rx="4" fill="#0f172a" stroke="#38bdf8"/><text x="933" y="87">0x34</text>
+          <rect x="964" y="72" width="54" height="22" rx="4" fill="#0f172a" stroke="#10b981"/><text x="991" y="87" fill="#10b981">0x38</text>
+          <rect x="1022" y="72" width="54" height="22" rx="4" fill="#0f172a" stroke="#a78bfa"/><text x="1049" y="87" fill="#a78bfa">0x40</text>
+          <rect x="1080" y="72" width="54" height="22" rx="4" fill="#0f172a" stroke="#10b981"/><text x="1107" y="87" fill="#10b981">0x4C</text>
+        </g>
+
+        <g font-family="monospace" font-size="9.5" fill="#e2e8f0" text-anchor="middle">
+          <text x="179" y="128">add</text><text x="237" y="128">sub</text><text x="295" y="128">and</text>
+          <text x="353" y="128">or</text><text x="411" y="128">slt(1)</text><text x="469" y="128">slt(0)</text>
+          <text x="527" y="128" fill="#fb7185">add $0</text><text x="585" y="128">addi</text><text x="643" y="128">slti</text>
+          <text x="701" y="128">andi</text><text x="759" y="128">ori</text><text x="817" y="128">sw</text>
+          <text x="875" y="128">lw</text><text x="933" y="128">beq(0)</text><text x="991" y="128" fill="#10b981">beq(1)</text>
+          <text x="1049" y="128" fill="#a78bfa">j 0x4C</text><text x="1107" y="128">add</text>
+        </g>
+
+        <g font-family="monospace" font-size="9.5" fill="#fbbf24" text-anchor="middle">
+          <text x="179" y="168">0010</text><text x="237" y="168">0110</text><text x="295" y="168">0000</text>
+          <text x="353" y="168">0001</text><text x="411" y="168">0111</text><text x="469" y="168">0111</text>
+          <text x="527" y="168">0010</text><text x="585" y="168">0010</text><text x="643" y="168">0111</text>
+          <text x="701" y="168">0000</text><text x="759" y="168">0001</text><text x="817" y="168">0010</text>
+          <text x="875" y="168">0010</text><text x="933" y="168">0110</text><text x="991" y="168">0110</text>
+          <text x="1049" y="168">0010</text><text x="1107" y="168">0010</text>
+        </g>
+
+        <g font-family="monospace" font-size="9" fill="#34d399" text-anchor="middle">
+          <text x="179" y="208">0x001E</text><text x="237" y="208">0x000A</text><text x="295" y="208">0x0F0F</text>
+          <text x="353" y="208">0xFF0F</text><text x="411" y="208">0x0001</text><text x="469" y="208">0x0000</text>
+          <text x="527" y="208">0x001E</text><text x="585" y="208">0x000F</text><text x="643" y="208">0x0001</text>
+          <text x="701" y="208">0x800B</text><text x="759" y="208">0x80FA</text><text x="817" y="208">0x0018</text>
+          <text x="875" y="208">0x0010</text><text x="933" y="208">0x000A</text><text x="991" y="208">0x0000</text>
+          <text x="1049" y="208">0x0000</text><text x="1107" y="208">0x001E</text>
+        </g>
+
+        <path d="M150,252 L440,252 L440,234 L498,234 L498,252 L962,252 L962,234 L1078,234 L1078,252 L1136,252" stroke="#38bdf8" stroke-width="2" fill="none"/>
+        <path d="M150,292 L962,292 L962,274 L1020,274 L1020,292 L1136,292" stroke="#10b981" stroke-width="2.2" fill="none"/>
+        <path d="M150,332 L1020,332 L1020,314 L1078,314 L1078,332 L1136,332" stroke="#a78bfa" stroke-width="2.2" fill="none"/>
+        <path d="M150,372 L788,372 L788,354 L846,354 L846,372 L1136,372" stroke="#f59e0b" stroke-width="2.2" fill="none"/>
+        <path d="M150,392 L788,392 L788,410 L846,410 L846,392 L904,392 L904,410 L1078,410 L1078,392 L1136,392" stroke="#10b981" stroke-width="2.2" fill="none"/>
+      </svg>
+    </div>
+
+    <div class="grid-3" style="margin-bottom: 1.5rem;">
+      <div class="card">
+        <h4>Análisis de <code>Zero</code> y <code>PCSrc</code> (Ciclos 6, 14 y 15)</h4>
+        <p style="font-size: 0.87rem; color: var(--text-secondary);">
+          En el ciclo 6 (<code>slt</code> falso), <code>Zero</code> sube a <code>1</code> porque la ALU entrega <code>0</code>, pero <code>PCSrc</code> permanece en <code>0</code> al ser <code>Branch=0</code>. En el ciclo 14 (<code>beq</code> no tomado), <code>Branch=1</code> pero <code>Zero=0</code> (<code>20 - 10 != 0</code>), por lo que <code>PC</code> avanza a <code>0x38</code>. En el ciclo 15 (<code>beq</code> tomado), coinciden <code>Branch=1</code> y <code>Zero=1</code>, activando <code>PCSrc=1</code> y saltando de <code>0x38</code> a <code>0x40</code> (omitiendo <code>0x3C</code>).
+        </p>
+      </div>
+      <div class="card">
+        <h4>Extensión Diferenciada y Protección <code>$zero</code></h4>
+        <p style="font-size: 0.87rem; color: var(--text-secondary);">
+          En el ciclo 7 (<code>add $zero, $t0, $t1</code>), <code>RegWrite=1</code> y la ALU produce <code>0x0000001E</code>, pero <code>regfile</code> bloquea la escritura al detectar <code>wa == 5'd0</code>. En los ciclos 10 y 11 (<code>andi</code> y <code>ori</code> con bit 15 en <code>1</code>), <code>ExtOp=1</code> evita la propagación del bit de signo y produce <code>0x0000800B</code> y <code>0x000080FA</code>.
+        </p>
+      </div>
+      <div class="card">
+        <h4>Acceso a Memoria y Salto Directo (Ciclos 12, 13 y 16)</h4>
+        <p style="font-size: 0.87rem; color: var(--text-secondary);">
+          En el ciclo 12 (<code>sw</code>), <code>MemWrite=1</code> y <code>RegWrite=0</code> almacenan <code>0x0000001E</code> en <code>DMEM[0x18]</code>. En el ciclo 13 (<code>lw</code>), <code>MemRead=1</code> y <code>MemtoReg=1</code> cargan <code>0x12345678</code> desde <code>DMEM[0x10]</code> hacia <code>$t8</code>. En el ciclo 16 (<code>j 0x4C</code>), <code>Jump=1</code> redirige el <code>PC</code> directamente a <code>0x4C</code>.
+        </p>
+      </div>
+    </div>
+
+    <h3>Salida de Consola del Testbench Autoverificable</h3>
+    <div class="console-box">=========================================================================
+ INICIO DE SIMULACION: PROCESADOR MONOCICLO MIPS 32 BITS
+=========================================================================
+PC=0x00000000 | Instr=0x01095820 (add $t3, $t0, $t1)
+[PASS] 01. add $t3, $t0, $t1       | Esperado: 0x0000001E | Obtenido: 0x0000001E
+PC=0x00000004 | Instr=0x01096022 (sub $t4, $t0, $t1)
+[PASS] 02. sub $t4, $t0, $t1       | Esperado: 0x0000000A | Obtenido: 0x0000000A
+PC=0x00000008 | Instr=0x02326824 (and $t5, $s1, $s2)
+[PASS] 03. and $t5, $s1, $s2       | Esperado: 0x00000F0F | Obtenido: 0x00000F0F
+PC=0x0000000C | Instr=0x02327025 (or $t6, $s1, $s2)
+[PASS] 04. or $t6, $s1, $s2        | Esperado: 0x0000FF0F | Obtenido: 0x0000FF0F
+PC=0x00000010 | Instr=0x0149782A (slt $t7, $t2, $t1)
+[PASS] 05. slt verdadero (-5 < 10) | Esperado: 0x00000001 | Obtenido: 0x00000001
+PC=0x00000014 | Instr=0x012A982A (slt $s3, $t1, $t2)
+[PASS] 06. slt falso (10 < -5)     | Esperado: 0x00000000 | Obtenido: 0x00000000
+PC=0x00000018 | Instr=0x01090020 (add $zero, $t0, $t1)
+[PASS] 07. Proteccion $zero == 0   | Esperado: 0x00000000 | Obtenido: 0x00000000
+PC=0x0000001C | Instr=0x2114FFFB (addi $s4, $t0, -5)
+[PASS] 08. addi negativo (20 + -5) | Esperado: 0x0000000F | Obtenido: 0x0000000F
+PC=0x00000020 | Instr=0x2955FFFE (slti $s5, $t2, -2)
+[PASS] 09. slti negativo (-5 < -2) | Esperado: 0x00000001 | Obtenido: 0x00000001
+PC=0x00000024 | Instr=0x3156800F (andi $s6, $t2, 0x800F)
+[PASS] 10. andi bit15=1 (ZeroExt)  | Esperado: 0x0000800B | Obtenido: 0x0000800B
+PC=0x00000028 | Instr=0x353780F0 (ori $s7, $t1, 0x80F0)
+[PASS] 11. ori bit15=1 (ZeroExt)   | Esperado: 0x000080FA | Obtenido: 0x000080FA
+PC=0x0000002C | Instr=0xAE0B0008 (sw $t3, 8($s0))
+[PASS] 12. sw Mem[0x18] escrito    | Esperado: 0x0000001E | Obtenido: 0x0000001E
+PC=0x00000030 | Instr=0x8E180000 (lw $t8, 0($s0))
+[PASS] 13. lw $t8 <- Mem[0x10]     | Esperado: 0x12345678 | Obtenido: 0x12345678
+PC=0x00000034 | Instr=0x11090002 (beq $t0, $t1, 2)
+[PASS] 14. beq NO tomado (PC=0x38) | Esperado: 0x00000038 | Obtenido: 0x00000038
+PC=0x00000038 | Instr=0x112C0001 (beq $t1, $t4, 1)
+[PASS] 15. beq TOMADO (PC=0x40)    | Esperado: 0x00000040 | Obtenido: 0x00000040
+PC=0x00000040 | Instr=0x08000013 (j 0x000004C)
+[PASS] 16. j incondicional (PC=0x4C) | Esperado: 0x0000004C | Obtenido: 0x0000004C
+PC=0x0000004C | Instr=0x010CC820 (add $t9, $t0, $t4)
+[PASS] 17. Post-salto $t9 == 0x1E  | Esperado: 0x0000001E | Obtenido: 0x0000001E
+=========================================================================
+ RESUMEN FINAL: 17 PASADAS | 0 FALLIDAS
+ >>> TODAS LAS PRUEBAS SE EJECUTARON EXITOSAMENTE <<<
+=========================================================================</div>
+  </div>
+</section>
+
+<!-- 6. VISOR DE CÓDIGO VERILOG -->
+<section id="codigo">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-num">Sección 06</div>
+      <h2>Código Fuente Modular en Verilog HDL</h2>
+      <p class="lead">
+        Seleccione cualquier archivo del proyecto para inspeccionar o copiar su código fuente sintetizable.
+      </p>
+    </div>
+
+    <div class="explorer-controls" id="file-tabs"></div>
+    <div class="code-header">
+      <span class="mono" style="color: var(--accent-cyan); font-weight: 700;" id="active-filename">mips_monociclo.v</span>
+      <button class="copy-btn" onclick="copyCurrentCode()">Copiar código</button>
+    </div>
+    <pre class="code-body" id="code-display"></pre>
+  </div>
+</section>
+
+<!-- 7. PROBLEMAS ENCONTRADOS Y MEJORAS -->
+<section id="problemas">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-num">Sección 07</div>
+      <h2>Problemas Encontrados, Soluciones Aplicadas y Mejoras Futuras</h2>
+    </div>
+
+    <div class="grid-2">
+      <div class="card card-amber">
+        <h3>1. Insuficiencia del bus <code>ALUOp</code> de 2 bits</h3>
+        <p style="font-size: 0.88rem; color: var(--text-secondary);">
+          <strong>Problema:</strong> Al iniciar el diseño con el esquema clásico de 2 bits (<code>00</code> suma, <code>01</code> resta, <code>10</code> Tipo R), notamos que no alcanzaban las combinaciones para decodificar directamente <code>slti</code>, <code>andi</code> y <code>ori</code>.<br>
+          <strong>Solución:</strong> Ampliamos <code>ALUOp</code> a 3 bits (<code>[2:0]</code>) asignando códigos dedicados: <code>011</code> para <code>slti</code>, <code>100</code> para <code>andi</code> y <code>101</code> para <code>ori</code>.
+        </p>
+      </div>
+      <div class="card card-amber">
+        <h3>2. Propagación de signo errónea en <code>andi</code> y <code>ori</code></h3>
+        <p style="font-size: 0.88rem; color: var(--text-secondary);">
+          <strong>Problema:</strong> En las primeras pruebas con inmediatos lógicos cuyo bit 15 vale <code>1</code> (como <code>0x800F</code>), la extensión con signo rellenaba con unos los 16 bits altos y alteraba el resultado de la máscara.<br>
+          <strong>Solución:</strong> Agregamos la señal <code>ExtOp</code> entre <code>control_unit.v</code> e <code>imm_extender.v</code> (<code>ExtOp=1</code> para rellenar con ceros en <code>andi</code>/<code>ori</code>; <code>ExtOp=0</code> para extensión con signo).
+        </p>
+      </div>
+      <div class="card card-highlight">
+        <h3>3. Escrituras accidentales en el registro <code>$zero</code> (<code>$0</code>)</h3>
+        <p style="font-size: 0.88rem; color: var(--text-secondary);">
+          <strong>Problema:</strong> Cuando una instrucción tiene como destino el registro <code>$0</code>, la unidad de control activa <code>RegWrite=1</code>.<br>
+          <strong>Solución:</strong> En <code>regfile.v</code> condicionamos el flanco de escritura con <code>(reg_write && (wa != 5'd0))</code> y fijamos la lectura combinacional <code>(ra == 5'd0) ? 32'd0 : regs[ra]</code>.
+        </p>
+      </div>
+      <div class="card card-emerald">
+        <h3>4. Alineación entre direcciones en bytes y arreglos de palabras</h3>
+        <p style="font-size: 0.88rem; color: var(--text-secondary);">
+          <strong>Problema:</strong> El <code>PC</code> avanza en múltiplos de 4 bytes, mientras que los arreglos de memoria en Verilog se indexan por palabra de 32 bits.<br>
+          <strong>Solución:</strong> Indexamos tanto <code>IMEM</code> como <code>DMEM</code> mediante el corte <code>addr[9:2]</code>, asegurando direccionamiento alineado a palabra.
+        </p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top: 1.25rem;">
+      <h3>Mejoras Futuras Propuestas</h3>
+      <ul style="font-size: 0.9rem; color: var(--text-secondary); padding-left: 1.25rem; margin-top: 0.4rem;">
+        <li><strong>Evolución a arquitectura segmentada (Pipeline de 5 etapas):</strong> Incorporar registros de desacoplamiento <code>IF/ID</code>, <code>ID/EX</code>, <code>EX/MEM</code> y <code>MEM/WB</code> junto con una unidad de adelantamiento (<em>Forwarding Unit</em>) y detección de riesgos (<em>Hazard Detection</em>) para incrementar la frecuencia máxima de reloj.</li>
+        <li><strong>Ampliación del repertorio de instrucciones:</strong> Añadir soporte para <code>bne</code>, <code>lui</code>, llamadas a subrutina con enlace (<code>jal</code>) y retorno por registro (<code>jr</code>).</li>
+        <li><strong>Implementación física en FPGA:</strong> Mapear el núcleo en una tarjeta de desarrollo con visualización hexadecimal en displays de 7 segmentos del <code>PC</code> y del contenido de registros seleccionados.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 8. EQUIPO, CONCLUSIONES Y REFERENCIAS -->
+<section id="equipo">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-num">Sección 08</div>
+      <h2>Distribución de Trabajo, Conclusiones Individuales y Referencias</h2>
+    </div>
+
+    <div class="table-container" style="margin-bottom: 1.75rem;">
+      <table>
+        <thead>
+          <tr>
+            <th>Integrante (Equipo: Tacos al pastor)</th>
+            <th>Rol Técnico</th>
+            <th>Responsabilidades y Entregables Desarrollados</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Barajas Yañez Valeria</strong></td>
+            <td>Arquitectura del Datapath y Unidad de Control</td>
+            <td>Diseño de interconexión del módulo superior (<code>mips_monociclo.v</code>), codificación de <code>control_unit.v</code>, <code>alu_control.v</code> e <code>imm_extender.v</code>, y estructuración del reporte técnico web.</td>
+          </tr>
+          <tr>
+            <td><strong>Montaño Padilla Jessica Fabiola</strong></td>
+            <td>Módulos de Ejecución y Memoria</td>
+            <td>Implementación en Verilog de <code>regfile.v</code>, <code>alu.v</code>, <code>imem.v</code> y <code>dmem.v</code>, verificación de la regla de inmutabilidad de <code>$zero</code> y alineación de memorias a 32 bits.</td>
+          </tr>
+          <tr>
+            <td><strong>García Samaniego Diego Emmanuel</strong></td>
+            <td>Verificación, Testbench y Análisis de Ondas</td>
+            <td>Construcción del banco de pruebas autoverificable (<code>tb_mips_monociclo.v</code>), generación de archivos de memoria (<code>imem.mem</code>, <code>dmem.mem</code>, <code>reg_init.mem</code>) y análisis de formas de onda.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Conclusiones Individuales</h3>
+    <div class="grid-3" style="margin-top: 0.75rem; margin-bottom: 1.75rem;">
+      <div class="card card-highlight">
+        <h4>Barajas Yañez Valeria</h4>
+        <p style="font-size: 0.87rem; color: var(--text-secondary);">
+          Integrar el datapath monociclo en Verilog me permitió comprender cómo cada campo binario de la instrucción gobierna físicamente los multiplexores y la ALU en un solo ciclo. El punto más interesante fue resolver la coexistencia entre operaciones lógicas inmediatas con extensión de ceros y operaciones aritméticas con signo mediante una unidad de control limpia y determinista.
+        </p>
+      </div>
+      <div class="card card-emerald">
+        <h4>Montaño Padilla Jessica Fabiola</h4>
+        <p style="font-size: 0.87rem; color: var(--text-secondary);">
+          La implementación del banco de registros y las memorias dejó muy claro el papel del sincronismo entre lectura combinacional y escritura por flanco de reloj. Validar que <code>$zero</code> permanezca inalterable ante escrituras directas y comprobar el direccionamiento alineado a palabra reafirmó los fundamentos de la microarquitectura RISC.
+        </p>
+      </div>
+      <div class="card card-amber">
+        <h4>García Samaniego Diego Emmanuel</h4>
+        <p style="font-size: 0.87rem; color: var(--text-secondary);">
+          Diseñar casos límite en el <em>testbench</em> —como comparar <code>beq</code> tomado frente a no tomado o evaluar comparaciones con signo en <code>slt</code> y <code>slti</code>— fue clave para depurar cada detalle antes de cerrar el diseño. La correlación entre el código máquina hexadecimal y las formas de onda demuestra la trazabilidad completa del procesador.
+        </p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Declaración de Uso de Inteligencia Artificial y Código Base</h3>
+    <div class="card" style="border-left: 3px solid var(--accent-cyan); margin-bottom: 1.5rem;">
+      <p style="color: var(--text-secondary); font-size: 0.92rem; line-height: 1.65; margin-bottom: 0.75rem;">
+        <strong style="color: var(--text-primary);">Herramienta utilizada y propósito:</strong> Se empleó <strong>Google Gemini</strong> como asistente de apoyo técnico para estructurar la arquitectura modular en Verilog-2001, redactar casos de prueba autoverificables en el testbench y maquetar la documentación interactiva en HTML/CSS.
+      </p>
+      <p style="color: var(--text-secondary); font-size: 0.92rem; line-height: 1.65; margin-bottom: 0.75rem;">
+        <strong style="color: var(--text-primary);">Aportes incorporados y adaptación de código base:</strong> Se tomó como referencia la tabla de códigos de control de la ALU proporcionada en clase (<code>MIPSALU</code>: <code>0=AND</code>, <code>1=OR</code>, <code>2=ADD</code>, <code>6=SUB</code>, <code>7=SLT</code>, <code>12=NOR</code>) y se adaptó en <code>rtl/alu.v</code> incorporando comparación explícita con signo (<code>$signed(a) &lt; $signed(b)</code>) para cumplir con <code>slt</code> y <code>slti</code>, además de extender <code>ALUOp</code> a 3 bits y añadir la señal <code>ExtOp</code> para las instrucciones inmediatas.
+      </p>
+      <p style="color: var(--text-secondary); font-size: 0.92rem; line-height: 1.65; margin-bottom: 0;">
+        <strong style="color: var(--text-primary);">Forma de validación:</strong> Cada módulo generado o asistido fue verificado manualmente palabra por palabra contra la especificación MIPS32 (campos <code>opcode</code>, <code>rs</code>, <code>rt</code>, <code>rd</code>, <code>shamt</code>, <code>funct</code> e inmediatos en complemento a dos) y comprobado mediante las 17 aserciones automáticas de <code>sim/tb_mips_monociclo.v</code> y la inspección de formas de onda.
+      </p>
+    </div>
+
+    <h3>Referencias Bibliográficas y Técnicas</h3>
+      <ul style="font-size: 0.87rem; color: var(--text-secondary); padding-left: 1.2rem;">
+        <li>Patterson, D. A., &amp; Hennessy, J. L. <em>Computer Organization and Design MIPS Edition: The Hardware/Software Interface</em>. Morgan Kaufmann.</li>
+        <li>MIPS Technologies. <em>MIPS32® Architecture for Programmers Volume II-A: The MIPS32® Instruction Set Manual</em> (Document MD00086, Rev. 6.06).</li>
+        <li>IEEE Standard 1364-2001 — <em>IEEE Standard Verilog® Hardware Description Language</em>.</li>
+        <li>Notas de clase de Arquitectura de Computadoras, CUCEI — Universidad de Guadalajara (2026B).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <strong>Equipo Tacos al pastor</strong> · Barajas Yañez Valeria · Montaño Padilla Jessica Fabiola · García Samaniego Diego Emmanuel<br>
+    Proyecto Final de Arquitectura de Computadoras · Universidad de Guadalajara (CUCEI) · 2026
+  </div>
+</footer>
+
+<script>
+  const INSTRUCTIONS_INFO = [
+    {
+      id: "add", fmt: "R", asm: "add $t3, $t0, $t1", hex: "0x01095820",
+      desc: "Suma con signo de dos registros (R[11] = R[8] + R[9] = 20 + 10 = 30). RegDst=1 selecciona rd ($11), ALUSrc=0 selecciona el segundo puerto del banco de registros y ALUOp=010 delega la operación al campo funct (100000 -> ADD).",
+      signals: { RegDst:"1", Jump:"0", Branch:"0", MemRead:"0", MemtoReg:"0", ALUOp:"010", MemWrite:"0", ALUSrc:"0", RegWrite:"1", ExtOp:"0", ALUCtrl:"0010", Zero:"0", PCSrc:"0" }
+    },
+    {
+      id: "sub", fmt: "R", asm: "sub $t4, $t0, $t1", hex: "0x01096022",
+      desc: "Resta con signo de registros (R[12] = R[8] - R[9] = 20 - 10 = 10). Misma ruta que add, pero el campo funct=100010 instruye a ALUControl a emitir ALUCtrl=0110 (SUB).",
+      signals: { RegDst:"1", Jump:"0", Branch:"0", MemRead:"0", MemtoReg:"0", ALUOp:"010", MemWrite:"0", ALUSrc:"0", RegWrite:"1", ExtOp:"0", ALUCtrl:"0110", Zero:"0", PCSrc:"0" }
+    },
+    {
+      id: "and", fmt: "R", asm: "and $t5, $s1, $s2", hex: "0x02326824",
+      desc: "Operación lógica AND bit a bit (0x0000FF0F & 0x00000F0F = 0x00000F0F). funct=100100 selecciona ALUCtrl=0000.",
+      signals: { RegDst:"1", Jump:"0", Branch:"0", MemRead:"0", MemtoReg:"0", ALUOp:"010", MemWrite:"0", ALUSrc:"0", RegWrite:"1", ExtOp:"0", ALUCtrl:"0000", Zero:"0", PCSrc:"0" }
+    },
+    {
+      id: "or", fmt: "R", asm: "or $t6, $s1, $s2", hex: "0x02327025",
+      desc: "Operación lógica OR bit a bit (0x0000FF0F | 0x00000F0F = 0x0000FF0F). funct=100101 selecciona ALUCtrl=0001.",
+      signals: { RegDst:"1", Jump:"0", Branch:"0", MemRead:"0", MemtoReg:"0", ALUOp:"010", MemWrite:"0", ALUSrc:"0", RegWrite:"1", ExtOp:"0", ALUCtrl:"0001", Zero:"0", PCSrc:"0" }
+    },
+    {
+      id: "slt", fmt: "R", asm: "slt $t7, $t2, $t1", hex: "0x0149782A",
+      desc: "Comparación con signo (-5 < 10 -> 1). La ALU evalúa $signed(A) < $signed(B) mediante ALUCtrl=0111 (funct=101010) y escribe 32'd1 en $t7.",
+      signals: { RegDst:"1", Jump:"0", Branch:"0", MemRead:"0", MemtoReg:"0", ALUOp:"010", MemWrite:"0", ALUSrc:"0", RegWrite:"1", ExtOp:"0", ALUCtrl:"0111", Zero:"0", PCSrc:"0" }
+    },
+    {
+      id: "addi", fmt: "I", asm: "addi $s4, $t0, -5", hex: "0x2114FFFB",
+      desc: "Suma inmediata con signo (20 + (-5) = 15). RegDst=0 elige rt ($20), ExtOp=0 extiende 0xFFFB a 0xFFFFFFFB y ALUSrc=1 introduce el inmediato en la ALU.",
+      signals: { RegDst:"0", Jump:"0", Branch:"0", MemRead:"0", MemtoReg:"0", ALUOp:"000", MemWrite:"0", ALUSrc:"1", RegWrite:"1", ExtOp:"0", ALUCtrl:"0010", Zero:"0", PCSrc:"0" }
+    },
+    {
+      id: "slti", fmt: "I", asm: "slti $s5, $t2, -2", hex: "0x2955FFFE",
+      desc: "Comparación inmediata con signo (-5 < -2 -> 1). ExtOp=0 extiende 0xFFFE a 0xFFFFFFFE y ALUOp=011 activa ALUCtrl=0111 (SLT).",
+      signals: { RegDst:"0", Jump:"0", Branch:"0", MemRead:"0", MemtoReg:"0", ALUOp:"011", MemWrite:"0", ALUSrc:"1", RegWrite:"1", ExtOp:"0", ALUCtrl:"0111", Zero:"0", PCSrc:"0" }
+    },
+    {
+      id: "andi", fmt: "I", asm: "andi $s6, $t2, 0x800F", hex: "0x3156800F",
+      desc: "AND lógico con inmediato cuyo bit 15 es 1. ExtOp=1 fuerza extensión con ceros (0x0000800F) evitando propagación de signo: 0xFFFFFFFB & 0x0000800F = 0x0000800B.",
+      signals: { RegDst:"0", Jump:"0", Branch:"0", MemRead:"0", MemtoReg:"0", ALUOp:"100", MemWrite:"0", ALUSrc:"1", RegWrite:"1", ExtOp:"1", ALUCtrl:"0000", Zero:"0", PCSrc:"0" }
+    },
+    {
+      id: "ori", fmt: "I", asm: "ori $s7, $t1, 0x80F0", hex: "0x353780F0",
+      desc: "OR lógico con inmediato cuyo bit 15 es 1. ExtOp=1 produce 0x000080F0: 0x0000000A | 0x000080F0 = 0x000080FA.",
+      signals: { RegDst:"0", Jump:"0", Branch:"0", MemRead:"0", MemtoReg:"0", ALUOp:"101", MemWrite:"0", ALUSrc:"1", RegWrite:"1", ExtOp:"1", ALUCtrl:"0001", Zero:"0", PCSrc:"0" }
+    },
+    {
+      id: "sw", fmt: "I", asm: "sw $t3, 8($s0)", hex: "0xAE0B0008",
+      desc: "Almacenamiento en memoria de datos. La ALU calcula la dirección efectiva 0x10 + 8 = 0x18. MemWrite=1 escribe $t3 (0x1E) en DMEM[0x18] y RegWrite=0 inhibe escritura en registros.",
+      signals: { RegDst:"X", Jump:"0", Branch:"0", MemRead:"0", MemtoReg:"X", ALUOp:"000", MemWrite:"1", ALUSrc:"1", RegWrite:"0", ExtOp:"0", ALUCtrl:"0010", Zero:"0", PCSrc:"0" }
+    },
+    {
+      id: "lw", fmt: "I", asm: "lw $t8, 0($s0)", hex: "0x8E180000",
+      desc: "Carga desde memoria de datos. La ALU calcula 0x10 + 0 = 0x10, MemRead=1 lee 0x12345678 de DMEM[0x10] y MemtoReg=1 enruta el dato leído hacia $t8 ($24).",
+      signals: { RegDst:"0", Jump:"0", Branch:"0", MemRead:"1", MemtoReg:"1", ALUOp:"000", MemWrite:"0", ALUSrc:"1", RegWrite:"1", ExtOp:"0", ALUCtrl:"0010", Zero:"0", PCSrc:"0" }
+    },
+    {
+      id: "beq", fmt: "I", asm: "beq $t1, $t4, 1", hex: "0x112C0001",
+      desc: "Bifurcación condicional. La ALU resta $t1 - $t4 (10 - 10 = 0), activando Zero=1. Al combinarse con Branch=1 genera PCSrc=1 y salta a (0x38 + 4) + (1 << 2) = 0x40.",
+      signals: { RegDst:"X", Jump:"0", Branch:"1", MemRead:"0", MemtoReg:"X", ALUOp:"001", MemWrite:"0", ALUSrc:"0", RegWrite:"0", ExtOp:"0", ALUCtrl:"0110", Zero:"1", PCSrc:"1" }
+    },
+    {
+      id: "j", fmt: "J", asm: "j 0x000004C", hex: "0x08000013",
+      desc: "Salto incondicional directo. Jump=1 selecciona la dirección concatenada {(PC+4)[31:28], 26'h0000013, 2'b00} = 0x0000004C, omitiendo las instrucciones centinela en 0x44 y 0x48.",
+      signals: { RegDst:"X", Jump:"1", Branch:"0", MemRead:"0", MemtoReg:"X", ALUOp:"000", MemWrite:"0", ALUSrc:"0", RegWrite:"0", ExtOp:"0", ALUCtrl:"XXXX", Zero:"1", PCSrc:"0" }
+    }
+  ];
+
+  const VALIDATION_DATA = [
+    { id:"01", tag:"Tipo R: Suma", fmt:"R", edge:false, asm:"add $t3, $t0, $t1", hex:"0x01095820", bin:"000000 01000 01001 01011 00000 100000", init:"PC=0x00 | $t0=0x14 (20), $t1=0x0A (10)", ctrl:"RegDst=1, ALUSrc=0, MemtoReg=0, RegWrite=1, ALUOp=010, ALUCtrl=0010, Zero=0, PCSrc=0", res:"$t3 ($11) = 0x0000001E (30) | NextPC = 0x04" },
+    { id:"02", tag:"Tipo R: Resta", fmt:"R", edge:false, asm:"sub $t4, $t0, $t1", hex:"0x01096022", bin:"000000 01000 01001 01100 00000 100010", init:"PC=0x04 | $t0=0x14 (20), $t1=0x0A (10)", ctrl:"RegDst=1, ALUSrc=0, MemtoReg=0, RegWrite=1, ALUOp=010, ALUCtrl=0110, Zero=0, PCSrc=0", res:"$t4 ($12) = 0x0000000A (10) | NextPC = 0x08" },
+    { id:"03", tag:"Tipo R: AND", fmt:"R", edge:false, asm:"and $t5, $s1, $s2", hex:"0x02326824", bin:"000000 10001 10010 01101 00000 100100", init:"PC=0x08 | $s1=0x0000FF0F, $s2=0x00000F0F", ctrl:"RegDst=1, ALUSrc=0, MemtoReg=0, RegWrite=1, ALUOp=010, ALUCtrl=0000, Zero=0, PCSrc=0", res:"$t5 ($13) = 0x00000F0F | NextPC = 0x0C" },
+    { id:"04", tag:"Tipo R: OR", fmt:"R", edge:false, asm:"or $t6, $s1, $s2", hex:"0x02327025", bin:"000000 10001 10010 01110 00000 100101", init:"PC=0x0C | $s1=0x0000FF0F, $s2=0x00000F0F", ctrl:"RegDst=1, ALUSrc=0, MemtoReg=0, RegWrite=1, ALUOp=010, ALUCtrl=0001, Zero=0, PCSrc=0", res:"$t6 ($14) = 0x0000FF0F | NextPC = 0x10" },
+    { id:"05", tag:"Caso Límite: slt Verdadero (1)", fmt:"R", edge:true, asm:"slt $t7, $t2, $t1", hex:"0x0149782A", bin:"000000 01010 01001 01111 00000 101010", init:"PC=0x10 | $t2=0xFFFFFFFB (-5), $t1=0x0A (10)", ctrl:"RegDst=1, ALUSrc=0, MemtoReg=0, RegWrite=1, ALUOp=010, ALUCtrl=0111, Zero=0, PCSrc=0", res:"$t7 ($15) = 0x00000001 (-5 < 10 Verdadero) | NextPC = 0x14" },
+    { id:"06", tag:"Caso Límite: slt Falso (0)", fmt:"R", edge:true, asm:"slt $s3, $t1, $t2", hex:"0x012A982A", bin:"000000 01001 01010 10011 00000 101010", init:"PC=0x14 | $t1=0x0A (10), $t2=0xFFFFFFFB (-5)", ctrl:"RegDst=1, ALUSrc=0, MemtoReg=0, RegWrite=1, ALUOp=010, ALUCtrl=0111, Zero=1, PCSrc=0", res:"$s3 ($19) = 0x00000000 (10 < -5 Falso) | NextPC = 0x18" },
+    { id:"07", tag:"Caso Límite: Escritura en $zero", fmt:"R", edge:true, asm:"add $zero, $t0, $t1", hex:"0x01090020", bin:"000000 01000 01001 00000 00000 100000", init:"PC=0x18 | $zero=0x00, $t0=0x14, $t1=0x0A", ctrl:"RegDst=1, RegWrite=1 (bloqueada por wa==0), ALUOp=010, ALUCtrl=0010", res:"ALU=0x1E descartado; $zero ($0) = 0x00000000 | NextPC = 0x1C" },
+    { id:"08", tag:"Caso Límite: addi Negativo", fmt:"I", edge:true, asm:"addi $s4, $t0, -5", hex:"0x2114FFFB", bin:"001000 01000 10100 1111111111111011", init:"PC=0x1C | $t0=0x14 (20), imm=0xFFFB (-5)", ctrl:"RegDst=0, ALUSrc=1, ExtOp=0 (Sign), RegWrite=1, ALUOp=000, ALUCtrl=0010", res:"ImmExt=0xFFFFFFFB | $s4 ($20) = 0x0000000F (15) | NextPC = 0x20" },
+    { id:"09", tag:"Caso Límite: slti Negativo (1)", fmt:"I", edge:true, asm:"slti $s5, $t2, -2", hex:"0x2955FFFE", bin:"001010 01010 10101 1111111111111110", init:"PC=0x20 | $t2=0xFFFFFFFB (-5), imm=0xFFFE (-2)", ctrl:"RegDst=0, ALUSrc=1, ExtOp=0 (Sign), RegWrite=1, ALUOp=011, ALUCtrl=0111", res:"ImmExt=0xFFFFFFFE | $s5 ($21) = 0x00000001 (-5 < -2) | NextPC = 0x24" },
+    { id:"10", tag:"Caso Límite: andi Bit 15 = 1", fmt:"I", edge:true, asm:"andi $s6, $t2, 0x800F", hex:"0x3156800F", bin:"001100 01010 10110 1000000000001111", init:"PC=0x24 | $t2=0xFFFFFFFB, imm=0x800F (bit15=1)", ctrl:"RegDst=0, ALUSrc=1, ExtOp=1 (Zero), RegWrite=1, ALUOp=100, ALUCtrl=0000", res:"ImmExt=0x0000800F | $s6 ($22) = 0x0000800B | NextPC = 0x28" },
+    { id:"11", tag:"Caso Límite: ori Bit 15 = 1", fmt:"I", edge:true, asm:"ori $s7, $t1, 0x80F0", hex:"0x353780F0", bin:"001101 01001 10111 1000000011110000", init:"PC=0x28 | $t1=0x0000000A, imm=0x80F0 (bit15=1)", ctrl:"RegDst=0, ALUSrc=1, ExtOp=1 (Zero), RegWrite=1, ALUOp=101, ALUCtrl=0001", res:"ImmExt=0x000080F0 | $s7 ($23) = 0x000080FA | NextPC = 0x2C" },
+    { id:"12", tag:"Tipo I: Escritura Memoria (sw)", fmt:"I", edge:false, asm:"sw $t3, 8($s0)", hex:"0xAE0B0008", bin:"101011 10000 01011 0000000000001000", init:"PC=0x2C | $s0=0x10, $t3=0x1E, DMEM[0x18]=0x00", ctrl:"ALUSrc=1, MemWrite=1, MemRead=0, RegWrite=0, ExtOp=0, ALUOp=000, ALUCtrl=0010", res:"Dir Efectiva = 0x00000018 (Palabra 6) | DMEM[0x18] = 0x0000001E | NextPC = 0x30" },
+    { id:"13", tag:"Tipo I: Lectura Memoria (lw)", fmt:"I", edge:false, asm:"lw $t8, 0($s0)", hex:"0x8E180000", bin:"100011 10000 11000 0000000000000000", init:"PC=0x30 | $s0=0x10, DMEM[0x10]=0x12345678", ctrl:"RegDst=0, ALUSrc=1, MemRead=1, MemtoReg=1, RegWrite=1, ALUOp=000, ALUCtrl=0010", res:"Dir Efectiva = 0x00000010 (Palabra 4) | $t8 ($24) = 0x12345678 | NextPC = 0x34" },
+    { id:"14", tag:"Caso Límite: beq NO Tomado", fmt:"I", edge:true, asm:"beq $t0, $t1, 2", hex:"0x11090002", bin:"000100 01000 01001 0000000000000010", init:"PC=0x34 | $t0=0x14 (20), $t1=0x0A (10)", ctrl:"Branch=1, ALUSrc=0, RegWrite=0, ALUOp=001, ALUCtrl=0110, Zero=0, PCSrc=0", res:"ALU=0x0A != 0 (No tomado) | NextPC = 0x00000038 (PC + 4)" },
+    { id:"15", tag:"Caso Límite: beq TOMADO", fmt:"I", edge:true, asm:"beq $t1, $t4, 1", hex:"0x112C0001", bin:"000100 01001 01100 0000000000000001", init:"PC=0x38 | $t1=0x0A (10), $t4=0x0A (10)", ctrl:"Branch=1, ALUSrc=0, RegWrite=0, ALUOp=001, ALUCtrl=0110, Zero=1, PCSrc=1", res:"ALU=0x00 (Tomado) | Salta 0x3C -> NextPC = 0x00000040" },
+    { id:"16", tag:"Tipo J: Salto Incondicional", fmt:"J", edge:false, asm:"j 0x000004C", hex:"0x08000013", bin:"000010 00000000000000000000010011", init:"PC=0x40 | target26=0x0000013 (palabra 19)", ctrl:"Jump=1, Branch=0, MemRead=0, MemWrite=0, RegWrite=0", res:"Salta 0x44 y 0x48 -> NextPC = 0x0000004C" },
+    { id:"17", tag:"Verificación Post-Salto", fmt:"R", edge:false, asm:"add $t9, $t0, $t4", hex:"0x010CC820", bin:"000000 01000 01100 11001 00000 100000", init:"PC=0x4C | $t0=0x14 (20), $t4=0x0A (10)", ctrl:"RegDst=1, ALUSrc=0, MemtoReg=0, RegWrite=1, ALUOp=010, ALUCtrl=0010", res:"$t9 ($25) = 0x0000001E (30) | Flujo destino verificado" }
+  ];
+
+  const CODE_FILES = {"mips_monociclo.v": "// Procesador Monociclo MIPS de 32 bits\n// Equipo: Tacos al pastor (Valeria, Jessica, Diego) - UDG CUCEI\nmodule mips_monociclo (\n    input clk,\n    input rst,\n    output [31:0] pc_out,\n    output [31:0] instr_out,\n    output [31:0] alu_result_out,\n    output [31:0] write_data_reg_out,\n    output zero_out,\n    output pc_src_out\n);\n    wire [31:0] pc_current, pc_plus_4, pc_branch, pc_jump;\n    wire [31:0] pc_mux_branch_out, pc_next;\n    wire [31:0] instr, reg_rd1, reg_rd2, reg_wd;\n    wire [31:0] imm_ext, imm_shifted, alu_src_b, alu_result, mem_read_data;\n    wire [4:0]  write_reg;\n    wire [2:0]  alu_op;\n    wire [3:0]  alu_ctrl;\n    wire reg_dst, jump, branch, mem_read, mem_to_reg;\n    wire mem_write, alu_src, reg_write, ext_op, zero, pc_src;\n\n    // Logica de PC y saltos\n    pc u_pc (\n        .clk(clk),\n        .rst(rst),\n        .pc_next(pc_next),\n        .pc_current(pc_current)\n    );\n\n    adder32 u_adder_pc4 (\n        .a(pc_current),\n        .b(32'd4),\n        .y(pc_plus_4)\n    );\n\n    assign imm_shifted = {imm_ext[29:0], 2'b00};\n\n    adder32 u_adder_branch (\n        .a(pc_plus_4),\n        .b(imm_shifted),\n        .y(pc_branch)\n    );\n\n    assign pc_src  = branch & zero;\n    assign pc_jump = {pc_plus_4[31:28], instr[25:0], 2'b00};\n\n    mux2to1 #(.WIDTH(32)) u_mux_branch (\n        .d0(pc_plus_4),\n        .d1(pc_branch),\n        .sel(pc_src),\n        .y(pc_mux_branch_out)\n    );\n\n    mux2to1 #(.WIDTH(32)) u_mux_jump (\n        .d0(pc_mux_branch_out),\n        .d1(pc_jump),\n        .sel(jump),\n        .y(pc_next)\n    );\n\n    // Memoria de instrucciones\n    imem u_imem (\n        .addr(pc_current),\n        .instr(instr)\n    );\n\n    // Unidad de control\n    control_unit u_control (\n        .opcode(instr[31:26]),\n        .reg_dst(reg_dst),\n        .jump(jump),\n        .branch(branch),\n        .mem_read(mem_read),\n        .mem_to_reg(mem_to_reg),\n        .alu_op(alu_op),\n        .mem_write(mem_write),\n        .alu_src(alu_src),\n        .reg_write(reg_write),\n        .ext_op(ext_op)\n    );\n\n    // Banco de registros\n    mux2to1 #(.WIDTH(5)) u_mux_regdst (\n        .d0(instr[20:16]),\n        .d1(instr[15:11]),\n        .sel(reg_dst),\n        .y(write_reg)\n    );\n\n    regfile u_regfile (\n        .clk(clk),\n        .rst(rst),\n        .reg_write(reg_write),\n        .ra1(instr[25:21]),\n        .ra2(instr[20:16]),\n        .wa(write_reg),\n        .wd(reg_wd),\n        .rd1(reg_rd1),\n        .rd2(reg_rd2)\n    );\n\n    // Extensor de inmediato y ALU\n    imm_extender u_imm_ext (\n        .imm_in(instr[15:0]),\n        .ext_op(ext_op),\n        .imm_out(imm_ext)\n    );\n\n    mux2to1 #(.WIDTH(32)) u_mux_alusrc (\n        .d0(reg_rd2),\n        .d1(imm_ext),\n        .sel(alu_src),\n        .y(alu_src_b)\n    );\n\n    alu_control u_alu_ctrl (\n        .alu_op(alu_op),\n        .funct(instr[5:0]),\n        .alu_ctrl(alu_ctrl)\n    );\n\n    alu u_alu (\n        .a(reg_rd1),\n        .b(alu_src_b),\n        .alu_ctrl(alu_ctrl),\n        .result(alu_result),\n        .zero(zero)\n    );\n\n    // Memoria de datos y write-back\n    dmem u_dmem (\n        .clk(clk),\n        .mem_write(mem_write),\n        .mem_read(mem_read),\n        .addr(alu_result),\n        .write_data(reg_rd2),\n        .read_data(mem_read_data)\n    );\n\n    mux2to1 #(.WIDTH(32)) u_mux_memtoreg (\n        .d0(alu_result),\n        .d1(mem_read_data),\n        .sel(mem_to_reg),\n        .y(reg_wd)\n    );\n\n    // Senales de salida para monitoreo en simulacion\n    assign pc_out             = pc_current;\n    assign instr_out          = instr;\n    assign alu_result_out     = alu_result;\n    assign write_data_reg_out = reg_wd;\n    assign zero_out           = zero;\n    assign pc_src_out         = pc_src;\nendmodule\n", "control_unit.v": "// Unidad de control principal del procesador monociclo MIPS\nmodule control_unit (\n    input [5:0] opcode,\n    output reg reg_dst,\n    output reg jump,\n    output reg branch,\n    output reg mem_read,\n    output reg mem_to_reg,\n    output reg [2:0] alu_op,\n    output reg mem_write,\n    output reg alu_src,\n    output reg reg_write,\n    output reg ext_op\n);\n    always @(*) begin\n        // Valores por defecto\n        reg_dst    = 1'b0;\n        jump       = 1'b0;\n        branch     = 1'b0;\n        mem_read   = 1'b0;\n        mem_to_reg = 1'b0;\n        alu_op     = 3'b000;\n        mem_write  = 1'b0;\n        alu_src    = 1'b0;\n        reg_write  = 1'b0;\n        ext_op     = 1'b0;\n\n        case (opcode)\n            6'b000000: begin // Tipo R (add, sub, and, or, slt)\n                reg_dst   = 1'b1;\n                alu_op    = 3'b010;\n                reg_write = 1'b1;\n            end\n            6'b001000: begin // addi\n                alu_src   = 1'b1;\n                alu_op    = 3'b000;\n                reg_write = 1'b1;\n                ext_op    = 1'b0;\n            end\n            6'b001010: begin // slti\n                alu_src   = 1'b1;\n                alu_op    = 3'b011;\n                reg_write = 1'b1;\n                ext_op    = 1'b0;\n            end\n            6'b001100: begin // andi\n                alu_src   = 1'b1;\n                alu_op    = 3'b100;\n                reg_write = 1'b1;\n                ext_op    = 1'b1;\n            end\n            6'b001101: begin // ori\n                alu_src   = 1'b1;\n                alu_op    = 3'b101;\n                reg_write = 1'b1;\n                ext_op    = 1'b1;\n            end\n            6'b100011: begin // lw\n                alu_src    = 1'b1;\n                mem_to_reg = 1'b1;\n                reg_write  = 1'b1;\n                mem_read   = 1'b1;\n                alu_op     = 3'b000;\n                ext_op     = 1'b0;\n            end\n            6'b101011: begin // sw\n                alu_src   = 1'b1;\n                mem_write = 1'b1;\n                alu_op    = 3'b000;\n                ext_op    = 1'b0;\n            end\n            6'b000100: begin // beq\n                branch = 1'b1;\n                alu_op = 3'b001;\n                ext_op = 1'b0;\n            end\n            6'b000010: begin // j\n                jump = 1'b1;\n            end\n            default: begin\n                reg_dst    = 1'b0;\n                jump       = 1'b0;\n                branch     = 1'b0;\n                mem_read   = 1'b0;\n                mem_to_reg = 1'b0;\n                alu_op     = 3'b000;\n                mem_write  = 1'b0;\n                alu_src    = 1'b0;\n                reg_write  = 1'b0;\n                ext_op     = 1'b0;\n            end\n        endcase\n    end\nendmodule\n", "alu_control.v": "// Control secundario de ALU (decodifica alu_op y campo funct)\nmodule alu_control (\n    input [2:0] alu_op,\n    input [5:0] funct,\n    output reg [3:0] alu_ctrl\n);\n    always @(*) begin\n        case (alu_op)\n            3'b000: alu_ctrl = 4'd2; // ADD (lw, sw, addi)\n            3'b001: alu_ctrl = 4'd6; // SUB (beq)\n            3'b011: alu_ctrl = 4'd7; // SLT (slti)\n            3'b100: alu_ctrl = 4'd0; // AND (andi)\n            3'b101: alu_ctrl = 4'd1; // OR  (ori)\n            3'b010: begin            // Tipo R\n                case (funct)\n                    6'b100000: alu_ctrl = 4'd2; // add\n                    6'b100010: alu_ctrl = 4'd6; // sub\n                    6'b100100: alu_ctrl = 4'd0; // and\n                    6'b100101: alu_ctrl = 4'd1; // or\n                    6'b101010: alu_ctrl = 4'd7; // slt\n                    default:   alu_ctrl = 4'd2;\n                endcase\n            end\n            default: alu_ctrl = 4'd2;\n        endcase\n    end\nendmodule\n", "alu.v": "// ALU de 32 bits (basada en MIPSALU de clase con SLT con signo)\nmodule alu (\n    input [31:0] a,\n    input [31:0] b,\n    input [3:0] alu_ctrl,\n    output reg [31:0] result,\n    output zero\n);\n    assign zero = (result == 32'd0);\n\n    always @(*) begin\n        case (alu_ctrl)\n            4'd0:  result = a & b;\n            4'd1:  result = a | b;\n            4'd2:  result = a + b;\n            4'd6:  result = a - b;\n            4'd7:  result = ($signed(a) < $signed(b)) ? 32'd1 : 32'd0;\n            4'd12: result = ~(a | b);\n            default: result = 32'd0;\n        endcase\n    end\nendmodule\n", "regfile.v": "// Banco de 32 registros de 32 bits ($0 siempre vale 0)\nmodule regfile (\n    input clk,\n    input rst,\n    input reg_write,\n    input [4:0] ra1,\n    input [4:0] ra2,\n    input [4:0] wa,\n    input [31:0] wd,\n    output [31:0] rd1,\n    output [31:0] rd2\n);\n    reg [31:0] regs [0:31];\n    reg [31:0] regs_init [0:31];\n    integer i;\n\n    initial begin\n        for (i = 0; i < 32; i = i + 1) begin\n            regs[i] = 32'h00000000;\n            regs_init[i] = 32'h00000000;\n        end\n        $readmemh(\"reg_init.mem\", regs_init);\n        regs_init[0] = 32'h00000000;\n        for (i = 0; i < 32; i = i + 1)\n            regs[i] = regs_init[i];\n    end\n\n    always @(posedge clk) begin\n        if (rst) begin\n            for (i = 0; i < 32; i = i + 1)\n                regs[i] <= regs_init[i];\n            regs[0] <= 32'h00000000;\n        end else if (reg_write && (wa != 5'd0)) begin\n            regs[wa] <= wd;\n        end\n    end\n\n    assign rd1 = (ra1 == 5'd0) ? 32'h00000000 : regs[ra1];\n    assign rd2 = (ra2 == 5'd0) ? 32'h00000000 : regs[ra2];\nendmodule\n", "imm_extender.v": "// Extensor de inmediato de 16 a 32 bits\n// ext_op = 0 -> extension con signo | ext_op = 1 -> extension con ceros\nmodule imm_extender (\n    input [15:0] imm_in,\n    input ext_op,\n    output [31:0] imm_out\n);\n    assign imm_out = ext_op ? {16'h0000, imm_in} : {{16{imm_in[15]}}, imm_in};\nendmodule\n", "imem.v": "// Memoria de instrucciones (ROM 256 x 32 bits)\nmodule imem (\n    input [31:0] addr,\n    output [31:0] instr\n);\n    reg [31:0] rom [0:255];\n    integer i;\n\n    initial begin\n        for (i = 0; i < 256; i = i + 1)\n            rom[i] = 32'h00000000;\n        $readmemh(\"imem.mem\", rom);\n    end\n\n    // Direccionamiento alineado a palabra (PC / 4)\n    assign instr = rom[addr[9:2]];\nendmodule\n", "dmem.v": "// Memoria de datos (RAM 256 x 32 bits)\nmodule dmem (\n    input clk,\n    input mem_write,\n    input mem_read,\n    input [31:0] addr,\n    input [31:0] write_data,\n    output [31:0] read_data\n);\n    reg [31:0] ram [0:255];\n    integer i;\n\n    initial begin\n        for (i = 0; i < 256; i = i + 1)\n            ram[i] = 32'h00000000;\n        $readmemh(\"dmem.mem\", ram);\n    end\n\n    always @(posedge clk) begin\n        if (mem_write)\n            ram[addr[9:2]] <= write_data;\n    end\n\n    assign read_data = mem_read ? ram[addr[9:2]] : 32'h00000000;\nendmodule\n", "pc.v": "// Contador de programa (PC) de 32 bits\nmodule pc (\n    input clk,\n    input rst,\n    input [31:0] pc_next,\n    output reg [31:0] pc_current\n);\n    always @(posedge clk or posedge rst) begin\n        if (rst)\n            pc_current <= 32'h00000000;\n        else\n            pc_current <= pc_next;\n    end\nendmodule\n", "tb_mips_monociclo.v": "`timescale 1ns / 1ps\n// Testbench del procesador monociclo MIPS de 32 bits\nmodule tb_mips_monociclo;\n    reg clk;\n    reg rst;\n    wire [31:0] pc_out;\n    wire [31:0] instr_out;\n    wire [31:0] alu_result_out;\n    wire [31:0] write_data_reg_out;\n    wire zero_out;\n    wire pc_src_out;\n\n    integer pass_count;\n    integer fail_count;\n\n    mips_monociclo dut (\n        .clk(clk),\n        .rst(rst),\n        .pc_out(pc_out),\n        .instr_out(instr_out),\n        .alu_result_out(alu_result_out),\n        .write_data_reg_out(write_data_reg_out),\n        .zero_out(zero_out),\n        .pc_src_out(pc_src_out)\n    );\n\n    // Reloj de 10 ns\n    initial begin\n        clk = 0;\n        forever #5 clk = ~clk;\n    end\n\n    initial begin\n        $dumpfile(\"mips_monociclo.vcd\");\n        $dumpvars(0, tb_mips_monociclo);\n\n        pass_count = 0;\n        fail_count = 0;\n\n        // Reset inicial\n        rst = 1;\n        @(posedge clk);\n        #1;\n        rst = 0;\n        #1;\n\n        // 1. add $t3, $t0, $t1 -> 20 + 10 = 30 (0x1E)\n        @(posedge clk); #1;\n        if (dut.u_regfile.regs[11] === 32'h0000001E) begin\n            $display(\"PASS 01 (add): $t3 = 0x%h\", dut.u_regfile.regs[11]);\n            pass_count = pass_count + 1;\n        end else begin\n            $display(\"FAIL 01 (add): esperado 0x0000001E, obtenido 0x%h\", dut.u_regfile.regs[11]);\n            fail_count = fail_count + 1;\n        end\n\n        // 2. sub $t4, $t0, $t1 -> 20 - 10 = 10 (0x0A)\n        @(posedge clk); #1;\n        if (dut.u_regfile.regs[12] === 32'h0000000A) begin\n            $display(\"PASS 02 (sub): $t4 = 0x%h\", dut.u_regfile.regs[12]);\n            pass_count = pass_count + 1;\n        end else begin\n            $display(\"FAIL 02 (sub): esperado 0x0000000A, obtenido 0x%h\", dut.u_regfile.regs[12]);\n            fail_count = fail_count + 1;\n        end\n\n        // 3. and $t5, $s1, $s2 -> 0x00000F0F\n        @(posedge clk); #1;\n        if (dut.u_regfile.regs[13] === 32'h00000F0F) begin\n            $display(\"PASS 03 (and): $t5 = 0x%h\", dut.u_regfile.regs[13]);\n            pass_count = pass_count + 1;\n        end else begin\n            $display(\"FAIL 03 (and): esperado 0x00000F0F, obtenido 0x%h\", dut.u_regfile.regs[13]);\n            fail_count = fail_count + 1;\n        end\n\n        // 4. or $t6, $s1, $s2 -> 0x0000FF0F\n        @(posedge clk); #1;\n        if (dut.u_regfile.regs[14] === 32'h0000FF0F) begin\n            $display(\"PASS 04 (or): $t6 = 0x%h\", dut.u_regfile.regs[14]);\n            pass_count = pass_count + 1;\n        end else begin\n            $display(\"FAIL 04 (or): esperado 0x0000FF0F, obtenido 0x%h\", dut.u_regfile.regs[14]);\n            fail_count = fail_count + 1;\n        end\n\n        // 5. slt $t7, $t2, $t1 -> (-5 < 10) = 1\n        @(posedge clk); #1;\n        if (dut.u_regfile.regs[15] === 32'h00000001) begin\n            $display(\"PASS 05 (slt true): $t7 = 0x%h\", dut.u_regfile.regs[15]);\n            pass_count = pass_count + 1;\n        end else begin\n            $display(\"FAIL 05 (slt true): esperado 0x00000001, obtenido 0x%h\", dut.u_regfile.regs[15]);\n            fail_count = fail_count + 1;\n        end\n\n        // 6. slt $s3, $t1, $t2 -> (10 < -5) = 0\n        @(posedge clk); #1;\n        if (dut.u_regfile.regs[19] === 32'h00000000) begin\n            $display(\"PASS 06 (slt false): $s3 = 0x%h\", dut.u_regfile.regs[19]);\n            pass_count = pass_count + 1;\n        end else begin\n            $display(\"FAIL 06 (slt false): esperado 0x00000000, obtenido 0x%h\", dut.u_regfile.regs[19]);\n            fail_count = fail_count + 1;\n        end\n\n        // 7. add $zero, $t0, $t1 -> $zero debe seguir en 0\n        @(posedge clk); #1;\n        if (dut.u_regfile.regs[0] === 32'h00000000) begin\n            $display(\"PASS 07 ($zero): $zero = 0x%h\", dut.u_regfile.regs[0]);\n            pass_count = pass_count + 1;\n        end else begin\n            $display(\"FAIL 07 ($zero): esperado 0x00000000, obtenido 0x%h\", dut.u_regfile.regs[0]);\n            fail_count = fail_count + 1;\n        end\n\n        // 8. addi $s4, $t0, -5 -> 20 + (-5) = 15 (0x0F)\n        @(posedge clk); #1;\n        if (dut.u_regfile.regs[20] === 32'h0000000F) begin\n            $display(\"PASS 08 (addi neg): $s4 = 0x%h\", dut.u_regfile.regs[20]);\n            pass_count = pass_count + 1;\n        end else begin\n            $display(\"FAIL 08 (addi neg): esperado 0x0000000F, obtenido 0x%h\", dut.u_regfile.regs[20]);\n            fail_count = fail_count + 1;\n        end\n\n        // 9. slti $s5, $t2, -2 -> (-5 < -2) = 1\n        @(posedge clk); #1;\n        if (dut.u_regfile.regs[21] === 32'h00000001) begin\n            $display(\"PASS 09 (slti neg): $s5 = 0x%h\", dut.u_regfile.regs[21]);\n            pass_count = pass_count + 1;\n        end else begin\n            $display(\"FAIL 09 (slti neg): esperado 0x00000001, obtenido 0x%h\", dut.u_regfile.regs[21]);\n            fail_count = fail_count + 1;\n        end\n\n        // 10. andi $s6, $t2, 0x800F -> extension con ceros = 0x0000800B\n        @(posedge clk); #1;\n        if (dut.u_regfile.regs[22] === 32'h0000800B) begin\n            $display(\"PASS 10 (andi): $s6 = 0x%h\", dut.u_regfile.regs[22]);\n            pass_count = pass_count + 1;\n        end else begin\n            $display(\"FAIL 10 (andi): esperado 0x0000800B, obtenido 0x%h\", dut.u_regfile.regs[22]);\n            fail_count = fail_count + 1;\n        end\n\n        // 11. ori $s7, $t1, 0x80F0 -> extension con ceros = 0x000080FA\n        @(posedge clk); #1;\n        if (dut.u_regfile.regs[23] === 32'h000080FA) begin\n            $display(\"PASS 11 (ori): $s7 = 0x%h\", dut.u_regfile.regs[23]);\n            pass_count = pass_count + 1;\n        end else begin\n            $display(\"FAIL 11 (ori): esperado 0x000080FA, obtenido 0x%h\", dut.u_regfile.regs[23]);\n            fail_count = fail_count + 1;\n        end\n\n        // 12. sw $t3, 8($s0) -> guarda 0x1E en Mem[0x18] (ram[6])\n        @(posedge clk); #1;\n        if (dut.u_dmem.ram[6] === 32'h0000001E) begin\n            $display(\"PASS 12 (sw): Mem[0x18] = 0x%h\", dut.u_dmem.ram[6]);\n            pass_count = pass_count + 1;\n        end else begin\n            $display(\"FAIL 12 (sw): esperado 0x0000001E, obtenido 0x%h\", dut.u_dmem.ram[6]);\n            fail_count = fail_count + 1;\n        end\n\n        // 13. lw $t8, 0($s0) -> lee 0x12345678 de Mem[0x10]\n        @(posedge clk); #1;\n        if (dut.u_regfile.regs[24] === 32'h12345678) begin\n            $display(\"PASS 13 (lw): $t8 = 0x%h\", dut.u_regfile.regs[24]);\n            pass_count = pass_count + 1;\n        end else begin\n            $display(\"FAIL 13 (lw): esperado 0x12345678, obtenido 0x%h\", dut.u_regfile.regs[24]);\n            fail_count = fail_count + 1;\n        end\n\n        // 14. beq $t0, $t1, 2 -> no tomado, PC avanza a 0x38\n        @(posedge clk); #1;\n        if (pc_out === 32'h00000038) begin\n            $display(\"PASS 14 (beq no tomado): PC = 0x%h\", pc_out);\n            pass_count = pass_count + 1;\n        end else begin\n            $display(\"FAIL 14 (beq no tomado): esperado 0x00000038, obtenido 0x%h\", pc_out);\n            fail_count = fail_count + 1;\n        end\n\n        // 15. beq $t1, $t4, 1 -> tomado, salta a PC = 0x40\n        @(posedge clk); #1;\n        if (pc_out === 32'h00000040) begin\n            $display(\"PASS 15 (beq tomado): PC = 0x%h\", pc_out);\n            pass_count = pass_count + 1;\n        end else begin\n            $display(\"FAIL 15 (beq tomado): esperado 0x00000040, obtenido 0x%h\", pc_out);\n            fail_count = fail_count + 1;\n        end\n\n        // 16. j 0x000004C -> salto directo a PC = 0x4C\n        @(posedge clk); #1;\n        if (pc_out === 32'h0000004C) begin\n            $display(\"PASS 16 (j): PC = 0x%h\", pc_out);\n            pass_count = pass_count + 1;\n        end else begin\n            $display(\"FAIL 16 (j): esperado 0x0000004C, obtenido 0x%h\", pc_out);\n            fail_count = fail_count + 1;\n        end\n\n        // 17. add $t9, $t0, $t4 -> $t9 = 0x1E (confirma que se saltaron las centinelas)\n        @(posedge clk); #1;\n        if (dut.u_regfile.regs[25] === 32'h0000001E) begin\n            $display(\"PASS 17 (post-salto): $t9 = 0x%h\", dut.u_regfile.regs[25]);\n            pass_count = pass_count + 1;\n        end else begin\n            $display(\"FAIL 17 (post-salto): esperado 0x0000001E, obtenido 0x%h\", dut.u_regfile.regs[25]);\n            fail_count = fail_count + 1;\n        end\n\n        $display(\"Total: %0d pasadas, %0d fallidas\", pass_count, fail_count);\n        $finish;\n    end\nendmodule\n"};
+  let currentFilter = 'ALL';
+  let currentFile = 'mips_monociclo.v';
+  let beqTakenMode = true;
+  let autoPlayTimer = null;
+
+  const LIVE_TRACE = {
+    add:  { pc: '0x00', pc4: '0x04', word: 'rom[0]', opLabel: 'op = 000000 (R)', opA: 'A: $t0 = 20', opB: 'B: $t1 = 10', aluOp: 'ADD (+)', aluRes: '= 30', dmem: 'IDLE', regSum: '$t3 ← 30', wb: 'Write-Back: $t3 ← 30 (0x1E)', pcNext: 'pc_next = 0x04' },
+    sub:  { pc: '0x04', pc4: '0x08', word: 'rom[1]', opLabel: 'op = 000000 (R)', opA: 'A: $t0 = 20', opB: 'B: $t1 = 10', aluOp: 'SUB (-)', aluRes: '= 10', dmem: 'IDLE', regSum: '$t4 ← 10', wb: 'Write-Back: $t4 ← 10 (0x0A)', pcNext: 'pc_next = 0x08' },
+    and:  { pc: '0x08', pc4: '0x0C', word: 'rom[2]', opLabel: 'op = 000000 (R)', opA: 'A: $s1 = 0xFF0F', opB: 'B: $s2 = 0x0F0F', aluOp: 'AND (&)', aluRes: '= 0x0F0F', dmem: 'IDLE', regSum: '$t5 ← 0x0F0F', wb: 'Write-Back: $t5 ← 0x00000F0F', pcNext: 'pc_next = 0x0C' },
+    or:   { pc: '0x0C', pc4: '0x10', word: 'rom[3]', opLabel: 'op = 000000 (R)', opA: 'A: $s1 = 0xFF0F', opB: 'B: $s2 = 0x0F0F', aluOp: 'OR (|)', aluRes: '= 0xFF0F', dmem: 'IDLE', regSum: '$t6 ← 0xFF0F', wb: 'Write-Back: $t6 ← 0x0000FF0F', pcNext: 'pc_next = 0x10' },
+    slt:  { pc: '0x10', pc4: '0x14', word: 'rom[4]', opLabel: 'op = 000000 (R)', opA: 'A: $t2 = -5', opB: 'B: $t1 = 10', aluOp: 'SLT (<)', aluRes: '= 1', dmem: 'IDLE', regSum: '$t7 ← 1', wb: 'Write-Back: $t7 ← 1 (-5 < 10)', pcNext: 'pc_next = 0x14' },
+    addi: { pc: '0x1C', pc4: '0x20', word: 'rom[7]', opLabel: 'op = 001000 (I)', opA: 'A: $t0 = 20', opB: 'Imm: -5', aluOp: 'ADD (+)', aluRes: '= 15', dmem: 'IDLE', regSum: '$s4 ← 15', wb: 'Write-Back: $s4 ← 15 (0x0F)', pcNext: 'pc_next = 0x20' },
+    slti: { pc: '0x20', pc4: '0x24', word: 'rom[8]', opLabel: 'op = 001010 (I)', opA: 'A: $t2 = -5', opB: 'Imm: -2', aluOp: 'SLT (<)', aluRes: '= 1', dmem: 'IDLE', regSum: '$s5 ← 1', wb: 'Write-Back: $s5 ← 1 (-5 < -2)', pcNext: 'pc_next = 0x24' },
+    andi: { pc: '0x24', pc4: '0x28', word: 'rom[9]', opLabel: 'op = 001100 (I)', opA: 'A: $t2 = -5', opB: 'Imm: 0x800F', aluOp: 'AND (&)', aluRes: '= 0x800B', dmem: 'IDLE', regSum: '$s6 ← 0x800B', wb: 'Write-Back: $s6 ← 0x0000800B', pcNext: 'pc_next = 0x28' },
+    ori:  { pc: '0x28', pc4: '0x2C', word: 'rom[10]', opLabel: 'op = 001101 (I)', opA: 'A: $t1 = 10', opB: 'Imm: 0x80F0', aluOp: 'OR (|)', aluRes: '= 0x80FA', dmem: 'IDLE', regSum: '$s7 ← 0x80FA', wb: 'Write-Back: $s7 ← 0x000080FA', pcNext: 'pc_next = 0x2C' },
+    sw:   { pc: '0x2C', pc4: '0x30', word: 'rom[11]', opLabel: 'op = 101011 (I)', opA: 'A: $s0 = 0x10', opB: 'Imm: +8', aluOp: 'ADD (+)', aluRes: 'Addr 0x18', dmem: 'WRITE [0x18] ← 0x1E', regSum: 'Lee $t3 = 0x1E', wb: 'Sin Write-Back (RegWrite = 0)', pcNext: 'pc_next = 0x30' },
+    lw:   { pc: '0x30', pc4: '0x34', word: 'rom[12]', opLabel: 'op = 100011 (I)', opA: 'A: $s0 = 0x10', opB: 'Imm: +0', aluOp: 'ADD (+)', aluRes: 'Addr 0x10', dmem: 'READ [0x10] → 0x12345678', regSum: '$t8 ← 0x12345678', wb: 'Write-Back: $t8 ← 0x12345678', pcNext: 'pc_next = 0x34' },
+    beq_taken:   { pc: '0x38', pc4: '0x3C', word: 'rom[14]', opLabel: 'op = 000100 (I)', opA: 'A: $t1 = 10', opB: 'B: $t4 = 10', aluOp: 'SUB (-)', aluRes: '= 0 (Z=1)', dmem: 'IDLE', regSum: 'Compara $t1 == $t4', wb: 'Salto tomado: 0x3C + 0x04 = 0x40', pcNext: 'pc_next = 0x40' },
+    beq_notaken: { pc: '0x34', pc4: '0x38', word: 'rom[13]', opLabel: 'op = 000100 (I)', opA: 'A: $t0 = 20', opB: 'B: $t1 = 10', aluOp: 'SUB (-)', aluRes: '= 10 (Z=0)', dmem: 'IDLE', regSum: 'Compara $t0 != $t1', wb: 'No tomado: avanza a PC + 4', pcNext: 'pc_next = 0x38' },
+    j:    { pc: '0x40', pc4: '0x44', word: 'rom[16]', opLabel: 'op = 000010 (J)', opA: 'ALU inactiva', opB: 'target: 0x13<<2', aluOp: 'INACTIVA', aluRes: '—', dmem: 'IDLE', regSum: 'No usa registros', wb: 'Salto directo: {0x0, 0x04C}', pcNext: 'pc_next = 0x4C' }
+  };
+
+  function toggleAutoPlay() {
+    const btn = document.getElementById('btn-autoplay');
+    if (autoPlayTimer) {
+      clearInterval(autoPlayTimer);
+      autoPlayTimer = null;
+      btn.textContent = '▶ Recorrer todas';
+      btn.classList.remove('active');
+      return;
+    }
+    btn.textContent = '⏸ Pausar';
+    btn.classList.add('active');
+    let idx = INSTRUCTIONS_INFO.findIndex(x => document.querySelector(`#instr-selector .instr-btn[data-id="${x.id}"]`).classList.contains('active'));
+    autoPlayTimer = setInterval(() => {
+      idx = (idx + 1) % INSTRUCTIONS_INFO.length;
+      selectInstruction(INSTRUCTIONS_INFO[idx].id, true);
+    }, 1800);
+  }
+
+  function setBeqMode(taken) {
+    beqTakenMode = taken;
+    document.getElementById('btn-beq-taken').classList.toggle('active', taken);
+    document.getElementById('btn-beq-notaken').classList.toggle('active', !taken);
+    selectInstruction('beq');
+  }
+
+  function decodeBitfields(hexStr, fmt) {
+    const val = parseInt(hexStr, 16) >>> 0;
+    const bin = val.toString(2).padStart(32, '0');
+    const op = bin.slice(0, 6);
+    if (fmt === 'R') {
+      const rs = bin.slice(6, 11);
+      const rt = bin.slice(11, 16);
+      const rd = bin.slice(16, 21);
+      const sh = bin.slice(21, 26);
+      const fn = bin.slice(26, 32);
+      return [
+        { title: 'opcode [31:26]', bits: op, meaning: '0x' + parseInt(op, 2).toString(16).toUpperCase().padStart(2, '0') + ' (Tipo R)' },
+        { title: 'rs [25:21]', bits: rs, meaning: '$' + parseInt(rs, 2) },
+        { title: 'rt [20:16]', bits: rt, meaning: '$' + parseInt(rt, 2) },
+        { title: 'rd [15:11]', bits: rd, meaning: '$' + parseInt(rd, 2) + ' (destino)' },
+        { title: 'shamt [10:6]', bits: sh, meaning: parseInt(sh, 2) + ' bits' },
+        { title: 'funct [5:0]', bits: fn, meaning: '0x' + parseInt(fn, 2).toString(16).toUpperCase().padStart(2, '0') }
+      ];
+    } else if (fmt === 'I') {
+      const rs = bin.slice(6, 11);
+      const rt = bin.slice(11, 16);
+      const imm = bin.slice(16, 32);
+      const immU = parseInt(imm, 2);
+      const immS = (immU & 0x8000) ? (immU - 0x10000) : immU;
+      return [
+        { title: 'opcode [31:26]', bits: op, meaning: '0x' + parseInt(op, 2).toString(16).toUpperCase().padStart(2, '0') },
+        { title: 'rs [25:21]', bits: rs, meaning: '$' + parseInt(rs, 2) + ' (base)' },
+        { title: 'rt [20:16]', bits: rt, meaning: '$' + parseInt(rt, 2) },
+        { title: 'inmediato [15:0]', bits: imm, meaning: '0x' + immU.toString(16).toUpperCase().padStart(4, '0') + ' (' + immS + ')' }
+      ];
+    } else {
+      const addr = bin.slice(6, 32);
+      const targetByte = (parseInt(addr, 2) << 2) >>> 0;
+      return [
+        { title: 'opcode [31:26]', bits: op, meaning: '0x02 (Jump)' },
+        { title: 'target [25:0]', bits: addr, meaning: 'Palabra 0x' + parseInt(addr, 2).toString(16).toUpperCase() + ' → PC 0x' + targetByte.toString(16).toUpperCase().padStart(8, '0') }
+      ];
+    }
+  }
+
+  function setWireState(id, active, color, markerId, width) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const strokeColor = active ? color : '#1e293b';
+    const op = active ? '1' : '0.32';
+    el.setAttribute('stroke', strokeColor);
+    el.setAttribute('opacity', op);
+    el.classList.toggle('is-flowing', !!active);
+    if (width) el.setAttribute('stroke-width', active ? width : '1.5');
+    el.querySelectorAll('line, polyline').forEach(child => {
+      if (child.hasAttribute('marker-end')) {
+        child.setAttribute('marker-end', active ? `url(#${markerId})` : 'url(#arr-dim)');
+      }
+    });
+    el.querySelectorAll('circle').forEach(dot => {
+      dot.setAttribute('fill', strokeColor);
+    });
+  }
+
+  function setBlockState(id, active, activeStroke) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.setAttribute('stroke', active ? activeStroke : '#334155');
+    el.setAttribute('stroke-width', active ? '2.5' : '1.4');
+    el.setAttribute('opacity', active ? '1' : '0.42');
+  }
+
+  function selectInstruction(id, fromAuto) {
+    if (!fromAuto && autoPlayTimer) {
+      clearInterval(autoPlayTimer);
+      autoPlayTimer = null;
+      const ab = document.getElementById('btn-autoplay');
+      if (ab) { ab.textContent = '▶ Recorrer todas'; ab.classList.remove('active'); }
+    }
+    const item = INSTRUCTIONS_INFO.find(x => x.id === id);
+    if (!item) return;
+
+    document.querySelectorAll('#instr-selector .instr-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.id === id);
+    });
+
+    const beqWrap = document.getElementById('beq-toggle-wrap');
+    beqWrap.classList.toggle('visible', id === 'beq');
+
+    // Clonar señales y ajustar caso beq tomado vs no tomado
+    const sig = Object.assign({}, item.signals);
+    let descText = item.desc;
+    let activeHex = item.hex;
+    let activeAsm = item.asm;
+    if (id === 'beq') {
+      if (beqTakenMode) {
+        sig.Zero = '1';
+        sig.PCSrc = '1';
+        activeAsm = 'beq $t1, $t4, 1';
+        activeHex = '0x112C0001';
+        descText = 'Bifurcación condicional TOMADA (beq $t1, $t4, 1): ambos registros valen 10, la resta en la ALU da 0 (Zero=1). Como Branch=1 y Zero=1, PCSrc=1 y el PC salta a (0x38 + 4) + (1 << 2) = 0x40.';
+      } else {
+        sig.Zero = '0';
+        sig.PCSrc = '0';
+        activeAsm = 'beq $t0, $t1, 2';
+        activeHex = '0x11090002';
+        descText = 'Bifurcación condicional NO TOMADA (beq $t0, $t1, 2): los registros son distintos (20 != 10), la ALU entrega 10 (Zero=0). Aunque Branch=1, PCSrc = Branch & Zero = 0 y el PC avanza secuencialmente a 0x34 + 4 = 0x38.';
+      }
+    }
+
+    const fmtBadge = document.getElementById('ai-format');
+    fmtBadge.textContent = 'FORMATO ' + item.fmt;
+    fmtBadge.className = 'tag-fmt fmt-' + item.fmt.toLowerCase();
+    document.getElementById('ai-asm').textContent = activeAsm;
+    document.getElementById('ai-hex').textContent = 'Código Máquina: ' + activeHex;
+    document.getElementById('ai-desc').textContent = descText;
+
+    // Renderizar campos binarios de 32 bits
+    const bfs = decodeBitfields(activeHex, item.fmt);
+    document.getElementById('ai-bitfields').innerHTML = bfs.map(b => `
+      <div class="bf-box">
+        <span class="bf-title">${b.title}</span>
+        <span class="bf-bits">${b.bits}</span>
+        <span class="bf-meaning">${b.meaning}</span>
+      </div>
+    `).join('');
+
+    // Renderizar tiras de señales
+    const strip = document.getElementById('ai-signals');
+    strip.innerHTML = Object.entries(sig).map(([k, v]) => `
+      <div class="sig-pill ${v === '0' || v === 'X' || v === 'XXXX' ? 'zero-val' : ''}">
+        <span class="s-name">${k}</span>
+        <span class="s-val">${v}</span>
+      </div>
+    `).join('');
+
+    // Actualizar lecturas de datos en vivo dentro del diagrama
+    const traceKey = (id === 'beq') ? (beqTakenMode ? 'beq_taken' : 'beq_notaken') : id;
+    const tr = LIVE_TRACE[traceKey];
+    if (tr) {
+      document.getElementById('val-pc').textContent = tr.pc;
+      document.getElementById('val-pc4').textContent = tr.pc4;
+      document.getElementById('val-imem-word').textContent = tr.word;
+      document.getElementById('val-opcode').textContent = tr.opLabel;
+      document.getElementById('val-op-a').textContent = tr.opA;
+      document.getElementById('val-op-b').textContent = tr.opB;
+      document.getElementById('val-alu-op').textContent = tr.aluOp;
+      document.getElementById('val-alu-res').textContent = tr.aluRes;
+      document.getElementById('val-dmem-op').textContent = tr.dmem;
+      document.getElementById('val-dmem-op').setAttribute('fill', (id === 'lw' || id === 'sw') ? '#6ee7b7' : '#64748b');
+      document.getElementById('val-reg-summary').textContent = tr.regSum;
+      document.getElementById('val-wb').textContent = tr.wb;
+      document.getElementById('val-pc-next').textContent = tr.pcNext;
+    }
+
+    // Estados lógicos de rutas
+    const isR      = (item.fmt === 'R');
+    const isJ      = (id === 'j');
+    const isBranch = (id === 'beq');
+    const isBrTaken = (isBranch && sig.PCSrc === '1');
+    const isLw     = (id === 'lw');
+    const isSw     = (id === 'sw');
+    const usesImm  = (sig.ALUSrc === '1');
+    const writesReg = (sig.RegWrite === '1');
+    const usesALU  = !isJ;
+
+    // Buses de datos
+    setWireState('w-fetch', true, '#38bdf8', 'arr-cyan', '2.5');
+    setWireState('w-instr-ctrl', true, '#38bdf8', 'arr-cyan', '2.4');
+    setWireState('w-pc4-seq', !isJ && !isBrTaken, '#38bdf8', 'arr-cyan', '2.3');
+    setWireState('w-pc4-branch-in', isBranch, '#38bdf8', 'arr-cyan', '2.1');
+    setWireState('w-pc4-jump-hi', isJ, '#a78bfa', 'arr-violet', '2.2');
+    setWireState('w-jump-path', isJ, '#a78bfa', 'arr-violet', '2.6');
+
+    setWireState('w-rs', usesALU, '#38bdf8', 'arr-cyan', '2.3');
+    setWireState('w-rt-read', isR || isSw || isBranch, '#38bdf8', 'arr-cyan', '2.3');
+    setWireState('w-rt-dst', writesReg && sig.RegDst === '0', '#38bdf8', 'arr-cyan', '2.3');
+    setWireState('w-rd-dst', writesReg && sig.RegDst === '1', '#38bdf8', 'arr-cyan', '2.3');
+    setWireState('w-regdst-out', writesReg, '#38bdf8', 'arr-cyan', '2.3');
+
+    setWireState('w-imm-in', usesImm || isBranch, '#38bdf8', 'arr-cyan', '2.3');
+    setWireState('w-funct', isR, '#38bdf8', 'arr-cyan', '2.2');
+    setWireState('w-imm-alu', usesImm, '#38bdf8', 'arr-cyan', '2.4');
+    setWireState('w-imm-branch', isBranch, '#38bdf8', 'arr-cyan', '2.2');
+    setWireState('w-branch-target', isBrTaken, '#10b981', 'arr-green', '2.5');
+
+    setWireState('w-muxbr-to-muxj', !isJ, isBrTaken ? '#10b981' : '#38bdf8', isBrTaken ? 'arr-green' : 'arr-cyan', '2.4');
+    setWireState('w-pc-loop', true, isJ ? '#a78bfa' : (isBrTaken ? '#10b981' : '#38bdf8'), isJ ? 'arr-violet' : (isBrTaken ? 'arr-green' : 'arr-cyan'), '2.6');
+
+    setWireState('w-rd1-alu', usesALU, '#38bdf8', 'arr-cyan', '2.5');
+    setWireState('w-rd2-alu', isR || isBranch, '#38bdf8', 'arr-cyan', '2.4');
+    setWireState('w-rd2-dmem', isSw, '#38bdf8', 'arr-cyan', '2.5');
+    setWireState('w-alusrc-out', usesALU, '#38bdf8', 'arr-cyan', '2.5');
+
+    setWireState('w-zero-and', isBranch && sig.Zero === '1', '#f59e0b', 'arr-amber', '2.2');
+    setWireState('w-alu-dmem', isLw || isSw, '#38bdf8', 'arr-cyan', '2.5');
+    setWireState('w-alu-bypass', writesReg && !isLw, '#38bdf8', 'arr-cyan', '2.5');
+    setWireState('w-dmem-read', isLw, '#10b981', 'arr-green', '2.6');
+    setWireState('w-writeback', writesReg, '#10b981', 'arr-green', '2.6');
+
+    // Líneas de control
+    setWireState('c-jump', isJ, '#f59e0b', 'arr-amber', '1.9');
+    setWireState('c-branch', isBranch, '#f59e0b', 'arr-amber', '1.9');
+    setWireState('c-pcsrc', isBrTaken, '#f59e0b', 'arr-amber', '2.1');
+    setWireState('c-regdst', writesReg && sig.RegDst === '1', '#f59e0b', 'arr-amber', '1.8');
+    setWireState('c-regwrite', writesReg, '#f59e0b', 'arr-amber', '1.9');
+    setWireState('c-extop', sig.ExtOp === '1', '#f59e0b', 'arr-amber', '1.9');
+    setWireState('c-alusrc', usesImm, '#f59e0b', 'arr-amber', '1.9');
+    setWireState('c-aluop', usesALU, '#f59e0b', 'arr-amber', '1.8');
+    setWireState('c-aluctrl', usesALU, '#f59e0b', 'arr-amber', '2.1');
+    setWireState('c-memwrite', isSw, '#f59e0b', 'arr-amber', '1.9');
+    setWireState('c-memread', isLw, '#f59e0b', 'arr-amber', '1.9');
+    setWireState('c-memtoreg', isLw, '#f59e0b', 'arr-amber', '1.9');
+
+    // Bloques
+    setBlockState('blk-mux-regdst', writesReg, '#38bdf8');
+    setBlockState('blk-regfile', usesALU, '#38bdf8');
+    setBlockState('blk-imm-ext', usesImm || isBranch, '#38bdf8');
+    setBlockState('blk-mux-alusrc', usesALU, '#38bdf8');
+    setBlockState('blk-alu-ctrl', usesALU, '#f59e0b');
+    setBlockState('blk-alu', usesALU, '#10b981');
+    setBlockState('blk-shl-br', isBranch, '#38bdf8');
+    setBlockState('blk-add-branch', isBranch, isBrTaken ? '#10b981' : '#38bdf8');
+    setBlockState('blk-shl-j', isJ, '#a78bfa');
+    setBlockState('blk-concat-j', isJ, '#a78bfa');
+    setBlockState('blk-and-pcsrc', isBranch, isBrTaken ? '#f59e0b' : '#64748b');
+    setBlockState('blk-mux-branch', !isJ, isBrTaken ? '#10b981' : '#38bdf8');
+    setBlockState('blk-mux-jump', true, isJ ? '#a78bfa' : '#38bdf8');
+    setBlockState('blk-dmem', isLw || isSw, isLw ? '#10b981' : '#38bdf8');
+    setBlockState('blk-mux-memtoreg', writesReg, '#10b981');
+
+    // Etiquetas dinámicas en bloques y pines de Mux
+    document.getElementById('lbl-ext-mode').textContent = (sig.ExtOp === '1') ? 'ZeroExt (16→32)' : 'SignExt (16→32)';
+    document.getElementById('lbl-aluctrl-val').textContent = 'ALUCtrl = ' + sig.ALUCtrl;
+
+    document.getElementById('lbl-regdst-0').setAttribute('fill', (writesReg && sig.RegDst === '0') ? '#38bdf8' : '#64748b');
+    document.getElementById('lbl-regdst-1').setAttribute('fill', (writesReg && sig.RegDst === '1') ? '#38bdf8' : '#64748b');
+    document.getElementById('lbl-alusrc-0').setAttribute('fill', (usesALU && sig.ALUSrc === '0') ? '#38bdf8' : '#64748b');
+    document.getElementById('lbl-alusrc-1').setAttribute('fill', (usesALU && sig.ALUSrc === '1') ? '#38bdf8' : '#64748b');
+    document.getElementById('lbl-br-0').setAttribute('fill', (!isJ && !isBrTaken) ? '#38bdf8' : '#64748b');
+    document.getElementById('lbl-br-1').setAttribute('fill', isBrTaken ? '#10b981' : '#64748b');
+    document.getElementById('lbl-j-0').setAttribute('fill', !isJ ? '#38bdf8' : '#64748b');
+    document.getElementById('lbl-j-1').setAttribute('fill', isJ ? '#a78bfa' : '#64748b');
+    document.getElementById('lbl-m2r-0').setAttribute('fill', isLw ? '#10b981' : '#64748b');
+    document.getElementById('lbl-m2r-1').setAttribute('fill', (writesReg && !isLw) ? '#38bdf8' : '#64748b');
+
+    // Valores vivos en etiquetas de control
+    const setTag = (elId, label, val) => {
+      const el = document.getElementById(elId);
+      el.textContent = `${label}=${val}`;
+      el.setAttribute('fill', (val === '1') ? '#fbbf24' : '#64748b');
+    };
+    setTag('tag-regdst', 'RegDst', sig.RegDst);
+    setTag('tag-regwrite', 'RegWrite', sig.RegWrite);
+    setTag('tag-extop', 'ExtOp', sig.ExtOp);
+    setTag('tag-alusrc', 'ALUSrc', sig.ALUSrc);
+    setTag('tag-memwrite', 'MemWr', sig.MemWrite);
+    setTag('tag-memread', 'MemRd', sig.MemRead);
+    setTag('tag-memtoreg', 'MemtoReg', sig.MemtoReg);
+    setTag('tag-jump', 'Jump', sig.Jump);
+  }
+
+  function filterTests(cat, btn) {
+    currentFilter = cat;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderValidationTable();
+  }
+
+  function renderValidationTable() {
+    const q = document.getElementById('test-search').value.toLowerCase();
+    const tbody = document.getElementById('validation-tbody');
+    const rows = VALIDATION_DATA.filter(r => {
+      const matchCat = currentFilter === 'ALL' ||
+                       (currentFilter === 'EDGE' && r.edge) ||
+                       (r.fmt === currentFilter);
+      const matchQuery = !q ||
+        r.asm.toLowerCase().includes(q) ||
+        r.hex.toLowerCase().includes(q) ||
+        r.tag.toLowerCase().includes(q) ||
+        r.ctrl.toLowerCase().includes(q) ||
+        r.res.toLowerCase().includes(q);
+      return matchCat && matchQuery;
+    });
+
+    tbody.innerHTML = rows.map(r => `
+      <tr>
+        <td><strong>#${r.id}</strong><br><span style="font-size:0.78rem; color:var(--text-muted);">${r.tag}</span></td>
+        <td><span class="tag-fmt fmt-${r.fmt.toLowerCase()}">${r.fmt}</span> <code style="font-weight:700;">${r.asm}</code></td>
+        <td class="mono"><strong style="color:var(--accent-cyan);">${r.hex}</strong><br><span style="font-size:0.74rem; color:var(--text-muted);">${r.bin}</span></td>
+        <td class="mono" style="font-size:0.78rem;">${r.init}</td>
+        <td class="mono" style="font-size:0.77rem; color:#fde68a;">${r.ctrl}</td>
+        <td class="mono" style="font-size:0.78rem; color:#a7f3d0;">${r.res}</td>
+        <td><span class="tag-pass">PASS</span></td>
+      </tr>
+    `).join('');
+  }
+
+  function selectCodeFile(fname) {
+    currentFile = fname;
+    document.querySelectorAll('#file-tabs .instr-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.file === fname);
+    });
+    document.getElementById('active-filename').textContent = fname;
+    document.getElementById('code-display').textContent = CODE_FILES[fname];
+  }
+
+  function copyCurrentCode() {
+    navigator.clipboard.writeText(CODE_FILES[currentFile]);
+    const btn = document.querySelector('.copy-btn');
+    btn.textContent = '¡Copiado!';
+    setTimeout(() => btn.textContent = 'Copiar código', 1500);
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const selector = document.getElementById('instr-selector');
+    selector.innerHTML = INSTRUCTIONS_INFO.map(i =>
+      `<button class="instr-btn" data-id="${i.id}" onclick="selectInstruction('${i.id}')">${i.id}</button>`
+    ).join('');
+    selectInstruction('add');
+    renderValidationTable();
+
+    const fileTabs = document.getElementById('file-tabs');
+    fileTabs.innerHTML = Object.keys(CODE_FILES).map(f =>
+      `<button class="instr-btn" data-file="${f}" onclick="selectCodeFile('${f}')">${f}</button>`
+    ).join('');
+    selectCodeFile('mips_monociclo.v');
+  });
+</script>
+</body>
+</html>

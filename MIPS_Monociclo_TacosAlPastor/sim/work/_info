@@ -1,0 +1,275 @@
+m255
+K4
+z2
+!s11f vlog 2020.1 2020.02, Feb 28 2020
+13
+!s112 1.1
+!i10d 8192
+!i10e 25
+!i10f 100
+cModel Technology
+Z0 dC:/Users/val_b/Downloads/MIPS_Monociclo_TacosAlPastor-v8/MIPS_Monociclo_TacosAlPastor/sim
+vadder32
+Z1 !s110 1795661602
+!i10b 1
+!s100 FFDe=Q[NlE]AOiKk_bEbG3
+Z2 !s11b Dg1SIo80bB@j0V0VzS_@n1
+I>baa[D;L`Vz_J>3ABR3MQ2
+Z3 VDg1SIo80bB@j0V0VzS_@n1
+R0
+Z4 w1795661292
+8../rtl/adder32.v
+F../rtl/adder32.v
+!i122 0
+L0 2 7
+Z5 OV;L;2020.1;71
+r1
+!s85 0
+31
+Z6 !s108 1795661602.000000
+!s107 tb_mips_monociclo.v|../rtl/regfile.v|../rtl/pc.v|../rtl/mux2to1.v|../rtl/mips_monociclo.v|../rtl/imm_extender.v|../rtl/imem.v|../rtl/dmem.v|../rtl/control_unit.v|../rtl/alu_control.v|../rtl/alu.v|../rtl/adder32.v|
+Z7 !s90 -reportprogress|300|../rtl/adder32.v|../rtl/alu.v|../rtl/alu_control.v|../rtl/control_unit.v|../rtl/dmem.v|../rtl/imem.v|../rtl/imm_extender.v|../rtl/mips_monociclo.v|../rtl/mux2to1.v|../rtl/pc.v|../rtl/regfile.v|tb_mips_monociclo.v|
+!i113 1
+Z8 tCvgOpt 0
+valu
+R1
+!i10b 1
+!s100 b_bR2j^6e7_kN[Y`WHlnC2
+R2
+I`ib4;dUdQmmVWQE@H65d:3
+R3
+R0
+R4
+8../rtl/alu.v
+F../rtl/alu.v
+!i122 0
+L0 2 21
+R5
+r1
+!s85 0
+31
+R6
+Z9 !s107 tb_mips_monociclo.v|../rtl/regfile.v|../rtl/pc.v|../rtl/mux2to1.v|../rtl/mips_monociclo.v|../rtl/imm_extender.v|../rtl/imem.v|../rtl/dmem.v|../rtl/control_unit.v|../rtl/alu_control.v|../rtl/alu.v|../rtl/adder32.v|
+R7
+!i113 1
+R8
+valu_control
+R1
+!i10b 1
+!s100 =4zI0n1PaM:nHW5MZol@K3
+R2
+IgG[MVmQMN<dKdF0RFkkg;3
+R3
+R0
+R4
+8../rtl/alu_control.v
+F../rtl/alu_control.v
+!i122 0
+L0 2 26
+R5
+r1
+!s85 0
+31
+R6
+R9
+R7
+!i113 1
+R8
+vcontrol_unit
+R1
+!i10b 1
+!s100 556hRPFNJKzb6EZV^ff441
+R2
+IdZC8LG>j^:`<Lmj?>FcYF3
+R3
+R0
+R4
+8../rtl/control_unit.v
+F../rtl/control_unit.v
+!i122 0
+L0 2 93
+R5
+r1
+!s85 0
+31
+R6
+R9
+R7
+!i113 1
+R8
+vdmem
+R1
+!i10b 1
+!s100 R=g?:Y0e?e1FGz=jQ0?I90
+R2
+ILkZ>8_IbYJKTh[cFdNG:k2
+R3
+R0
+R4
+8../rtl/dmem.v
+F../rtl/dmem.v
+!i122 0
+L0 2 24
+R5
+r1
+!s85 0
+31
+R6
+R9
+R7
+!i113 1
+R8
+vimem
+R1
+!i10b 1
+!s100 A;SKM]f`9Z]j6_mM6DG8C1
+R2
+I^^<>]NEgF]>Aog7Nn:FNd2
+R3
+R0
+R4
+8../rtl/imem.v
+F../rtl/imem.v
+!i122 0
+L0 2 16
+R5
+r1
+!s85 0
+31
+R6
+R9
+R7
+!i113 1
+R8
+vimm_extender
+R1
+!i10b 1
+!s100 h2X^_Mdj18?bInMbn5zB`1
+R2
+IQhT:Oio55j;Q:HkafBJ[l0
+R3
+R0
+R4
+8../rtl/imm_extender.v
+F../rtl/imm_extender.v
+!i122 0
+L0 3 7
+R5
+r1
+!s85 0
+31
+R6
+R9
+R7
+!i113 1
+R8
+vmips_monociclo
+R1
+!i10b 1
+!s100 9CgRYII8[RG1_09OfLkI]0
+R2
+InGNI;bi<Oh@E]>T089nlX3
+R3
+R0
+R4
+8../rtl/mips_monociclo.v
+F../rtl/mips_monociclo.v
+!i122 0
+L0 3 153
+R5
+r1
+!s85 0
+31
+R6
+R9
+R7
+!i113 1
+R8
+vmux2to1
+R1
+!i10b 1
+!s100 J8a972:Ld8oTMUkIe`ek93
+R2
+IkB_`gHEAZg?dRmSN5aJg[2
+R3
+R0
+R4
+8../rtl/mux2to1.v
+F../rtl/mux2to1.v
+!i122 0
+L0 2 10
+R5
+r1
+!s85 0
+31
+R6
+R9
+R7
+!i113 1
+R8
+vpc
+R1
+!i10b 1
+!s100 K]V6`^Nffj3J3NWBQdJTh3
+R2
+IVZ6fR>=Yo_X<12F8NIM7U1
+R3
+R0
+R4
+8../rtl/pc.v
+F../rtl/pc.v
+!i122 0
+L0 2 13
+R5
+r1
+!s85 0
+31
+R6
+R9
+R7
+!i113 1
+R8
+vregfile
+R1
+!i10b 1
+!s100 O;KbSgV2dGP<R59_W3kE81
+R2
+IJF2Ooh96gQET5RRN>5^V_1
+R3
+R0
+Z10 w1795661293
+8../rtl/regfile.v
+F../rtl/regfile.v
+!i122 0
+L0 2 39
+R5
+r1
+!s85 0
+31
+R6
+R9
+R7
+!i113 1
+R8
+vtb_mips_monociclo
+R1
+!i10b 1
+!s100 SNjT2JQonNeNb0:SUgY;60
+R2
+ICZFzooo^:0Aj]djN6ndG[0
+R3
+R0
+R10
+8tb_mips_monociclo.v
+Ftb_mips_monociclo.v
+!i122 0
+L0 3 218
+R5
+r1
+!s85 0
+31
+R6
+R9
+R7
+!i113 1
+R8
